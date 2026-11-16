@@ -1,0 +1,900 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>NeLabs — Personal Search Engine of Business</title>
+<style>
+  :root{
+    --ink:#23272e; --muted:#5b6169; --line:#e6e7e9; --pill:#fbfbfb;
+    --accent:#2f6fd0; --soft:#f2f3f4; --good:#2f7d4f; --warn:#8a5a10; --bad:#96271f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:transparent;font-family:"Segoe UI",Inter,system-ui,sans-serif;color:var(--ink)}
+  .shell{display:flex;min-height:100vh;align-items:flex-start}
+  .side{width:212px;flex:0 0 212px;padding:12px 10px 20px;display:flex;flex-direction:column;gap:1px;border-right:1px solid rgba(0,0,0,.06)}
+  .sgrp{font:700 9.5px "Segoe UI",sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#6b7280;padding:12px 8px 4px}
+  .snav{display:flex;align-items:center;gap:9px;font:500 12.5px "Segoe UI",Inter,sans-serif;color:#2b3036;padding:6.5px 9px;border-radius:8px;cursor:pointer}
+  .snav:hover{background:rgba(255,255,255,.55)}
+  .snav.on{background:#fbfbfb;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.10)}
+  .snav em{margin-left:auto;font-style:normal;font-size:10.5px;background:#2f6fd0;color:#fff;border-radius:999px;padding:1px 7px}
+  .main{padding:10px 16px 26px;flex:1;min-width:0}
+  /* ---------- search bar ---------- */
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .pill{display:flex;align-items:center;gap:10px;background:var(--pill);border:1px solid #d8dade;border-radius:999px;height:44px;padding:0 6px 0 15px;flex:1 1 auto;max-width:1000px;box-shadow:0 1px 2px rgba(0,0,0,.06);position:relative}
+  .pill .ico{color:var(--muted);display:flex}
+  .pill input{flex:1;border:0;outline:0;background:transparent;font:13.5px "Segoe UI",Inter,sans-serif;color:var(--ink)}
+  .pill input::placeholder{color:#8a9098}
+  .mode{display:flex;background:#eceded;border-radius:999px;padding:2px}
+  .mode b{font-size:12px;font-weight:600;color:var(--muted);padding:5px 12px;border-radius:999px;cursor:pointer}
+  .mode b.on{background:var(--ink);color:#fff}
+  .scope{height:32px;border:1px solid #d3d5d9;background:var(--pill);color:var(--ink);font:600 11.5px "Segoe UI",sans-serif;border-radius:999px;padding:0 13px;cursor:pointer;white-space:nowrap}
+  .spacer{flex:1}
+  .status{font-size:11.5px;color:#4d525a;display:flex;align-items:center;gap:6px}
+  .status i{width:7px;height:7px;border-radius:99px;background:#3d9a5f;display:block}
+  .rolechip{font-size:11.5px;font-weight:600;background:#f4f5f6;border-radius:999px;padding:6px 12px;cursor:pointer}
+  .ava{width:30px;height:30px;border-radius:999px;background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .sugg{position:absolute;top:52px;left:0;width:min(680px,100%);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(20,24,30,.16);padding:8px;display:none;z-index:60;max-height:60vh;overflow:auto}
+  .sugg.on{display:block}
+  .sgrp{font:700 10.5px "Segoe UI",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:9px 10px 5px}
+  .sit{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:13px}
+  .sit:hover{background:var(--soft)}
+  .sit em{margin-left:auto;font-style:normal;font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+  /* ---------- layout ---------- */
+  .head{display:flex;align-items:flex-end;justify-content:space-between;margin:2px 0 12px}
+  h1{font-size:23px;margin:0 0 4px;font-weight:650}
+  .sub{font-size:12.5px;color:#4d525a}
+  .hbtn{background:var(--ink);color:#fff;font-size:12.5px;font-weight:600;border-radius:999px;padding:9px 16px;border:0;cursor:pointer}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:12px}
+  .kpi{background:var(--pill);border:1px solid #dcdde0;border-radius:12px;padding:12px 14px}
+  .kl{font-size:11.5px;color:var(--muted)} .kv{font-size:22px;font-weight:700;margin:4px 0 2px} .kd{font-size:11.5px;color:var(--good)}
+  .kd.warn{color:var(--warn)} .kd.bad{color:var(--bad)}
+  .cols{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:start}
+  .cols.wide{grid-template-columns:1.5fr 1fr}
+  .card{background:var(--pill);border:1px solid #dcdde0;border-radius:13px;padding:14px 15px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .card.accent{border-left:3px solid var(--accent)}
+  .ch{font-size:14px;font-weight:650} .cs{font-size:11.5px;color:var(--muted);margin:4px 0 9px}
+  .lrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+  .lm{font-size:13px;font-weight:600} .lme{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .lr{display:flex;gap:7px;align-items:center;flex-shrink:0}
+  .chip{font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:#eceded;color:var(--muted)}
+  .chip.bad{background:#fde8e8;color:var(--bad)} .chip.warn{background:#fdf3e2;color:var(--warn)} .chip.ok{background:#e7f4ec;color:var(--good)}
+  .go{font-size:11.5px;font-weight:600;color:var(--accent);cursor:pointer}
+  .ans{font-size:13.5px;line-height:1.72}
+  .cite{font-size:10px;font-weight:700;color:var(--accent);vertical-align:top;padding:0 1px}
+  .labels{margin-top:9px;display:flex;gap:7px}
+  .lab{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:999px;padding:2px 8px;background:#eceded;color:var(--muted)}
+  .lab.fact{background:#e8f0fb;color:var(--accent)} .lab.calc{background:#eef0f2;color:var(--ink)}
+  .why{margin-top:11px;font-size:12px;color:#4d525a;background:var(--soft);border-radius:10px;padding:10px 11px}
+  .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .btn{font-size:12.5px;font-weight:600;border-radius:999px;padding:9px 15px;border:1px solid #d3d5d9;background:var(--pill);color:var(--ink);cursor:pointer}
+  .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+  .diff{display:flex;gap:8px;align-items:center;font-size:12px;padding:6px 0;border-top:1px solid var(--line)}
+  .diff .f{width:70px;color:var(--muted)} .diff .old{color:var(--muted)} .diff .arw{color:#9aa0a6} .diff .new{font-weight:600}
+  .mono{font-variant-numeric:tabular-nums}
+  .field{height:36px;border:1px solid #d3d5d9;border-radius:10px;padding:0 12px;font-size:13px;background:var(--pill);color:var(--ink);outline:0}
+  .bar3{height:7px;border-radius:99px;background:#e6e7e9;overflow:hidden;margin-top:7px}
+  .bar3 i{display:block;height:100%;background:var(--accent)}
+  .muted{color:var(--muted);font-size:12px}
+  .toast{position:fixed;right:18px;bottom:16px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:600;border-radius:999px;padding:10px 16px;opacity:0;transition:.2s;pointer-events:none}
+  .toast.on{opacity:1}
+  .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,24,30,.34);z-index:80}
+  .modal.on{display:flex}
+  .mo{width:min(620px,90vw);background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 24px 60px rgba(15,20,30,.28)}
+  .mo h3{margin:0 0 8px;font-size:15px}
+  .stepline{display:flex;gap:8px;margin-bottom:10px}
+  .stepline span{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#a9aeb5}
+  .stepline span.on{color:var(--accent)}
+</style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="side" id="side"></aside>
+  <div class="main">
+    <div class="top">
+      <div class="pill" id="hdBar">
+        <span class="ico" id="hdIco"></span>
+        <input id="hdq" placeholder="Search the business — or ask anything" spellcheck="false" autocomplete="off">
+        <div class="mode" id="hdMode"><b data-m="search" class="on">Search</b><b data-m="ask">Ask</b></div>
+        <div class="sugg" id="hdSugg"></div>
+      </div>
+      <button class="scope" id="hdScope">Everything you're permitted to see &#9662;</button>
+      <div class="spacer"></div>
+      <div class="status"><i></i> Sources synced 12 min ago</div>
+      <div class="rolechip" id="roleChip">Staff</div>
+      <div class="ava">PR</div>
+    </div>
+    <div id="view"></div>
+  </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <div class="modal" id="modal"><div class="mo" id="moBody"></div></div>
+  <script>
+/* =====================================================================
+   PSE inside Zen — content layer
+   Renders into the tab content area. The module list lives in Zen's own
+   sidebar (injected at chrome level) and drives this page via the URL hash:
+   zen.html#projects  ->  Projects view, etc.
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var ICONS = {
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+    file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+    spark: '<path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5 19 19M19 5l-2.5 2.5M7.5 16.5 5 19"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+    check: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+    zap: '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/><path d="M17 4.5a3.5 3.5 0 0 1 0 7"/>',
+    filter: '<path d="M4 5h16l-6.5 8v6l-3 1.5V13z"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+  };
+  function ic(n, sz, cls) {
+    var s = sz || 16;
+    return '<span' + (cls ? ' class="' + cls + '"' : '') + ' style="width:' + s + 'px;height:' + s + 'px;display:flex;align-items:center;justify-content:center;flex-shrink:0">' +
+      '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[n] || ICONS.file) + '</svg></span>';
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  var $ = function (id) { return document.getElementById(id); };
+
+
+  /* ================== SIDEBAR (own module list) ================== */
+  var MODULES = [
+    ["home", "Home"], ["search", "Search"], ["attention", "Attention"], ["briefs", "Briefs"],
+    ["assistant", "Assistant"], ["meetings", "Meetings"], ["decisions", "Decisions"], ["people", "People & Expertise"],
+    ["projects", "Projects"], ["customers", "Customers"], ["insights", "Insights"], ["datasets", "Datasets"],
+    ["research", "Research"], ["actions", "Actions"], ["automation", "Automation"], ["graph", "Knowledge Graph"],
+    ["admin", "Admin & Security"], ["map", "System Map"]
+  ];
+  function buildSide() {
+    var side = $('side'); if (!side || side.__built) return; side.__built = true;
+    var h = '<div class="sgrp">Search engine</div>';
+    MODULES.forEach(function (m) {
+      h += '<div class="snav" data-v="' + m[0] + '" onclick="pseUi.go(\'' + m[0] + '\')">' + ic(ICON_KEY[m[0]] || 'file', 15) +
+        '<span>' + esc(m[1]) + '</span>' + (m[0] === 'attention' ? '<em>3</em>' : '') + '</div>';
+    });
+    side.innerHTML = h;
+  }
+  var ICON_KEY = { home: 'home', search: 'search', attention: 'bell', briefs: 'file', assistant: 'spark', meetings: 'cal', decisions: 'gavel', people: 'users', projects: 'pkg', customers: 'build', insights: 'chart', datasets: 'db', research: 'book', actions: 'zap', automation: 'clock', graph: 'graph', admin: 'gear', map: 'grid' };
+  var MORE_ICONS = {
+    cal: '<path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/>',
+    gavel: '<path d="m14 5 5 5M12.5 6.5l5 5M4 20l7-7M3 21h8M13 3l8 8-2.5 2.5L10.5 5.5z"/>',
+    pkg: '<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>',
+    build: '<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>',
+    chart: '<path d="M3 3v18h18"/><path d="M7 15l4-5 3.5 3L19 7"/>',
+    db: '<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/>',
+    book: '<path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 0-2 2z"/><path d="M6 17h13"/>',
+    zap: '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
+    graph: '<circle cx="6" cy="6.5" r="2.5"/><circle cx="18" cy="6.5" r="2.5"/><circle cx="12" cy="17.5" r="2.5"/><path d="M8.2 8l3 7.5M15.8 8l-3 7.5M8.5 6.5h7"/>',
+    gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+    grid: '<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>'
+  };
+  for (var k in MORE_ICONS) { if (!ICONS[k]) ICONS[k] = MORE_ICONS[k]; }
+
+  var S = { role: 'staff', scope: "Everything you're permitted to see", mode: 'search', q: '', view: 'home' };
+  var ROLES = {
+    staff: 'Staff', manager: 'Manager', head: 'Dept Head', cxo: 'CXO'
+  };
+
+  var toastT;
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 2600);
+  }
+  function closeModal() { $('modal').classList.remove('on'); }
+
+  /* ---------- confirm flow: review -> policy -> execute -> verified ---------- */
+  function confirmFlow(cfg) {
+    var steps = ['review', 'policy', 'execute', 'verified'], i = 0;
+    function paint() {
+      var h = '<div class="stepline">' + steps.map(function (s, ix) {
+        return '<span' + (ix <= i ? ' class="on"' : '') + '>' + s + '</span>';
+      }).join('') + '</div>';
+      if (i === 0) {
+        h += '<h3>' + esc(cfg.title) + '</h3><div class="cs">Dry-run diff — what changes in the target system</div>';
+        (cfg.diff || []).forEach(function (d) {
+          h += '<div class="diff"><span class="f">' + esc(d[0]) + '</span><span class="old">' + esc(d[1]) + '</span><span class="arw">&rarr;</span><span class="new">' + esc(d[2]) + '</span></div>';
+        });
+        h += '<div class="why">' + esc(cfg.just || '') + '</div>';
+        if (cfg.approver) h += '<div class="why" style="background:#fdf3e2;color:#8a5a10">High-impact action — a second approver (Head of Ops) is required before execution.</div>';
+        h += '<div class="acts"><button class="btn pri" onclick="pse.step(1)">Run policy check</button><button class="btn" onclick="pse.close()">Cancel</button></div>';
+      } else if (i === 1) {
+        h += '<h3>Policy check — passed</h3><div class="cs">Permission, approver and guardrail checks</div>' +
+          '<div class="diff"><span class="f">permission</span><span class="new">you may write to this system</span></div>' +
+          '<div class="diff"><span class="f">approval</span><span class="new">' + (cfg.approver ? 'second approver required' : 'not required') + '</span></div>' +
+          '<div class="diff"><span class="f">audit</span><span class="new">logged with sources cited</span></div>' +
+          '<div class="acts"><button class="btn pri" onclick="pse.step(2)">' + (cfg.approver ? 'Request approval' : 'Execute') + '</button><button class="btn" onclick="pse.close()">Back out</button></div>';
+      } else if (i === 2) {
+        h += '<h3>Executing…</h3><div class="cs">' + esc(cfg.exec || 'Writing to the connected system') + '</div>' +
+          '<div class="bar3"><i style="width:100%"></i></div><div class="acts"><button class="btn pri" onclick="pse.step(3)">Check result</button></div>';
+      } else {
+        h += '<h3>Verified — read back from the system</h3><div class="cs">' + esc(cfg.readback || 'Change confirmed by re-reading the target record.') + '</div>' +
+          '<div class="diff"><span class="f">status</span><span class="new">confirmed</span></div>' +
+          '<div class="acts"><button class="btn pri" onclick="pse.close()">Done</button><button class="btn" onclick="pse.close()">Open in system</button></div>';
+      }
+      $('moBody').innerHTML = h;
+    }
+    window.pse = window.pse || {};
+    window.pse.step = function (n) { i = n; paint(); };
+    window.pse.close = closeModal;
+    paint();
+    $('modal').classList.add('on');
+  }
+
+  /* ---------- small builders ---------- */
+  function card(title, sub, inner, foot, accent) {
+    return '<div class="card' + (accent ? ' accent' : '') + '">' + (title ? '<div class="ch">' + esc(title) + '</div>' : '') +
+      (sub ? '<div class="cs">' + sub + '</div>' : '') + inner + (foot || '') + '</div>';
+  }
+  function kpi(l, v, d, tone) {
+    return '<div class="kpi"><div class="kl">' + esc(l) + '</div><div class="kv mono">' + v + '</div><div class="kd ' + (tone || '') + '">' + esc(d) + '</div></div>';
+  }
+  function chip(t, tone) { return '<span class="chip ' + (tone || '') + '">' + esc(t) + '</span>'; }
+  function row(main, meta, right) {
+    return '<div class="lrow"><div><div class="lm">' + main + '</div><div class="lme">' + meta + '</div></div><div class="lr">' + (right || '') + '</div></div>';
+  }
+  function head(title, sub, btn) {
+    return '<div class="head"><div><h1>' + esc(title) + '</h1><div class="sub">' + sub + '</div></div>' +
+      (btn ? btn : '') + '</div>';
+  }
+  function go(txt, fn) { return '<span class="go" onclick="' + fn + '">' + esc(txt) + '</span>'; }
+  function bt(txt, fn, pri) { return '<button class="btn' + (pri ? ' pri' : '') + '" onclick="' + fn + '">' + esc(txt) + '</button>'; }
+  function grid(inner, w) { return '<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(' + (w || 300) + 'px,1fr))">' + inner + '</div>'; }
+
+  /* ================== SEARCH BAR ================== */
+  var P = window.pseUi = {
+    starters: {
+      staff: ['What do I need to do today?', 'Find the latest quotation for ABC', 'What did I commit to this week?'],
+      manager: ['What is happening in my team?', 'Why is Project Alpha delayed?', 'Who is overloaded right now?'],
+      head: ['What is happening in my function?', 'Which KPIs moved this week?', 'Where are our bottlenecks?'],
+      cxo: ['What needs my attention today?', 'Show me the executive brief', 'What decisions are pending?']
+    },
+    recents: ['alpha delay', 'quotation abc', 'rfq sop', 'ravi python'],
+    scopes: ["Everything you're permitted to see", 'Documents', 'Spreadsheets & sheets', 'Presentations & decks', 'SOPs & policies', 'Reports', 'Projects', 'Customers', 'People', 'Tasks', 'Meetings', 'Decisions', 'Datasets'],
+    setMode: function (m) {
+      S.mode = m;
+      $('hdMode').querySelectorAll('b').forEach(function (b) { b.classList.toggle('on', b.dataset.m === m); });
+      $('hdq').placeholder = m === 'ask' ? 'Ask the business a question…' : 'Search the business — or ask anything';
+      P.suggest();
+    },
+    suggest: function () {
+      var q = $('hdq').value.trim(), box = $('hdSugg'), h = '';
+      if (!q) {
+        h += '<div class="sgrp">Start here — ' + ROLES[S.role] + '</div>' + P.starters[S.role].map(function (s) {
+          return '<div class="sit" onclick="pseUi.run(' + JSON.stringify(s) + ')">' + ic('spark', 14) + '<span>' + esc(s) + '</span><em>ask</em></div>';
+        }).join('');
+        h += '<div class="sgrp">Recent searches</div>' + P.recents.map(function (s) {
+          return '<div class="sit" onclick="pseUi.run(' + JSON.stringify(s) + ')">' + ic('clock', 14) + '<span>' + esc(s) + '</span><em>recent</em></div>';
+        }).join('');
+        h += '<div class="sgrp">Saved</div><div class="sit" onclick="pseUi.run(\'alpha delay\')">' + ic('check', 14) + '<span>alpha delay</span><em>saved</em></div>';
+      } else {
+        ['Project Alpha', 'ABC Traders', 'Ravi Kumar', 'Quotation QT-2291', 'RFQ SOP', 'Sensor module vendor'].forEach(function (n) {
+          if (n.toLowerCase().indexOf(q.toLowerCase()) >= 0) {
+            h += '<div class="sit" onclick="pseUi.run(' + JSON.stringify(n) + ')">' + ic('search', 14) + '<span>' + esc(n) + '</span><em>entity</em></div>';
+          }
+        });
+        h += '<div class="sit" onclick="pseUi.run(' + JSON.stringify(q) + ')">' + ic(S.mode === 'ask' ? 'spark' : 'search', 14) +
+          '<span>' + (S.mode === 'ask' ? 'Ask: ' : 'Search for: ') + esc(q) + '</span><em>enter</em></div>';
+      }
+      box.innerHTML = h; box.classList.add('on');
+    },
+    close: function () { $('hdSugg').classList.remove('on'); },
+    scopeToggle: function () {
+      $('hdSugg').innerHTML = '<div class="sgrp">Search scope</div>' + P.scopes.map(function (s) {
+        return '<div class="sit" onclick="pseUi.setScope(' + JSON.stringify(s) + ')">' + ic('filter', 14) + '<span>' + esc(s) + '</span></div>';
+      }).join('');
+      $('hdSugg').classList.add('on');
+    },
+    setScope: function (s) { S.scope = s; $('hdScope').textContent = s + ' \u25be'; P.close(); toast('Scope: ' + s); },
+    run: function (q) {
+      P.close(); S.q = q; $('hdq').value = q;
+      if (S.mode === 'ask') { location.hash = '#ask'; render('ask'); }
+      else { location.hash = '#search'; render('search'); }
+    },
+    cycleRole: function () {
+      var order = ['staff', 'manager', 'head', 'cxo'];
+      S.role = order[(order.indexOf(S.role) + 1) % 4];
+      $('roleChip').textContent = ROLES[S.role];
+      toast('Viewing as ' + ROLES[S.role] + ' — home recomposed');
+      if (S.view === 'home') render('home');
+    }
+  };
+
+  P.hdSetMode = function (m) { P.setMode(m); var q = $('hdq'); if (q) q.focus(); toast(m === 'ask' ? 'Ask mode — type a question' : 'Search mode — type a few words'); };
+
+  /* ================== DATA ================== */
+  var NEEDS = [
+    ['ABC Traders follow-up overdue 2 days', 'commitment · QT-2291 · owner you', 'overdue', 'bad'],
+    ['Vendor reply pending on sensor module', 'Project Alpha · critical path · 4 d late', 'at risk', 'warn'],
+    ['Pricing exception awaiting decision', '4% · ABC Traders · decision pending', 'decision', ''],
+    ['Calibration cert expires in 3 days', 'APL-119 · owner Priya S.', 'deadline', 'warn']
+  ];
+  var WORK = [['Send QT-2291 follow-up', 'due today · 5 min'], ['Alpha status update', 'due today · RFQ Ops'], ['Approve vendor terms', 'waiting on you since Sep 24']];
+  var MEETINGS = [
+    ['Vendor sync — sensor module', 'Sep 19 · 4 people · Norlabs', ['Use Norlabs as secondary vendor (single-source risk)'], [['APL-127 confirm revised ship date', 'Ravi K.', 'Sep 20'], ['Update risk register', 'Priya S.', 'Sep 22']], 'meeting transcript · Notion'],
+    ['Quarterly review — ABC Traders', 'Sep 20 · 6 people · ABC', ['4% pricing exception — pending CXO approval'], [['Send QT-2291 follow-up', 'You', 'Sep 22 (overdue 2 d)']], 'meeting notes · Drive'],
+    ['Alpha standup', 'Sep 10 · 12 people · internal', ['Dependency owner to be named'], [['Name dependency owner', 'Priya S.', 'Sep 12']], 'meeting notes · Meet']
+  ];
+  var DECISIONS = [
+    ['Use Norlabs as secondary sensor vendor', 'Single-source risk on critical path', 'Priya Sharma', 'Sep 19', 'pending', 3],
+    ['Grant 4% pricing exception to ABC Traders', 'Retention + 14 orders of history', 'CXO (awaiting)', 'Sep 20', 'pending', 2],
+    ['Freeze scope for Q4 hardware release', 'Delivery date at risk', 'Dept Head', 'Sep 08', 'on track', 4],
+    ['Move ETL ownership to a second engineer', 'Knowledge concentration risk', 'Manager', 'Aug 30', 'in progress', 5]
+  ];
+  var PEOPLE = [
+    ['Ravi Kumar', 'Engineering · ETL owner', ['Python automation', 'ETL', 'quotation parsing'], '3 projects · load 110%', 'single point of knowledge'],
+    ['Priya Sharma', 'Delivery · project owner', ['project recovery', 'vendor management'], '2 projects · load 85%', ''],
+    ['Anita Rao', 'Finance · RFQ pricing', ['pricing models', 'margin analysis'], 'RFQ ops · load 70%', ''],
+    ['Sameer Khan', 'Ops · compliance', ['SOP authoring', 'audits'], '4 SOPs authored', '']
+  ];
+  var PROJECTS = [
+    ['Project Alpha', '6 d behind · delivery Oct 2 at risk', 2, 'critical path through the vendor sensor shipment', 'Ravi K. (dependency)'],
+    ['RFQ automation rollout', 'on track · 3 of 5 sites live', 0, 'no blockers', 'Priya S.'],
+    ['Q4 price list refresh', '2 d behind · awaiting finance sign-off', 1, 'dependency on the pricing model', 'Anita R.']
+  ];
+  var CUSTOMERS = [
+    ['ABC Traders', '14 orders · 2 escalations this quarter', 'QT-2291 (48k) awaiting reply', 'follow-up overdue 2 d'],
+    ['Meridian Corp', '8 orders · no escalations', 'renewal due Oct 15', 'on track'],
+    ['Norlabs vendor', 'supplier · critical path', 'sensor module shipment', 'slip confirmed']
+  ];
+  var DATASETS = [
+    ['Quotation register', 'PDFs + email threads → 412 rows', 'customer, product, qty, price, validity, owner', 'refreshed 22 min ago'],
+    ['Vendor lead-time log', 'spreadsheets + SOW → 88 rows', 'vendor, item, promised, actual, slip days', 'refreshed 2 h ago'],
+    ['Meeting commitments', 'meeting notes → 137 rows', 'owner, commitment, due, status, source', 'refreshed 5 h ago']
+  ];
+  var RESEARCH = [
+    ['Vendor lead-time benchmarks', 'internal docs + approved web + CRM history', 'recurring · weekly', 'last run Sep 22 · 6 findings'],
+    ['Competitor pricing moves', 'approved web sources + CRM notes', 'on demand', 'not run yet'],
+    ['Why quote-to-order slipped', 'CRM + email + datasets', 'completed', 'Sep 24 · 4 cited findings']
+  ];
+  var ACTIONS = [
+    ['Send follow-up on QT-2291', 'ABC Traders', 'policy: ok · no approval needed', 'ready'],
+    ['Escalate APL-127 to vendor', 'Project Alpha', 'policy: high-impact · second approver required', 'needs approval'],
+    ['Create tasks from vendor sync', 'Meeting Sep 19', 'policy: ok · 2 tasks', 'ready']
+  ];
+  var MONITORS = [
+    ['Commitment monitor', 'deadlines from email and meetings', 'daily 07:00', '2 overdue', true],
+    ['Vendor slip monitor', 'lead-time vs promised dates', 'daily 08:00', '1 active slip', true],
+    ['Customer issue monitor', 'escalations and support threads', 'every 4 h', '0 new', true],
+    ['Knowledge dependency detector', 'expertise concentration', 'weekly Mon', '1 flagged (Ravi K.)', true],
+    ['Search knowledge gaps', 'failed and empty queries', 'weekly Fri', '3 gaps found', false]
+  ];
+  var RELS = [
+    ['Person', 'Department', 'belongs to'], ['Customer', 'Project', 'is served by'], ['Project', 'Task', 'breaks into'],
+    ['Meeting', 'Decision', 'produces'], ['Decision', 'Outcome', 'leads to'], ['Document', 'Project', 'evidences'],
+    ['Product', 'KPI', 'contributes to'], ['Person', 'Document', 'authored'], ['Customer', 'KPI', 'impacted by']
+  ];
+
+  /* ================== VIEWS ================== */
+  var V = {};
+
+  V.home = function () {
+    var tiles = MODULES.map(function (m) {
+      var label = m[1], key = m[0];
+      var backed = (key === 'search');
+      return '<div class="kpi" style="cursor:pointer" onclick="pseUi.go(\'' + key + '\')">' +
+        '<div class="kl">' + esc(label) + '</div>' +
+        '<div class="muted" style="margin-top:5px">' + (backed ? 'live against the API' : 'interface ready · backend Phase 1+') + '</div></div>';
+    }).join('');
+    return head('Search the business', 'NeLabs Personal Search Engine — permission-aware retrieval over your connected sources') +
+      '<div class="card accent" style="padding:18px">' +
+        '<div class="ch" style="font-size:16px">Ask anything, or search for a document</div>' +
+        '<div class="cs">One box: exact search, semantic search, or a grounded answer with citations. ' +
+        'Use the Search / Ask toggle in the bar above — Ctrl/⌘-free, one Enter.</div>' +
+        '<div class="acts">' + bt('Search the corpus', "pseUi.run('vendor pricing')", true) +
+        bt('Try a question', "pseUi.hdSetMode('ask')") + '</div>' +
+      '</div>' +
+      card('Live engine state', 'Read from the API on load', '<div id="homeLive" class="muted">Loading…</div>' +
+        '<div class="acts">' + bt('Run a health check', "pseUi.refreshSide(); pseUi.toast('Health + session refreshed')") + '</div>') +
+      '<div class="cs" style="margin:14px 0 6px"><b>Modules</b></div>' +
+      '<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">' + tiles + '</div>';
+  };
+
+  V.search = function () {
+    var q = S.q || '';
+    var out = head('Search', 'Live endpoint <b>GET /api/v1/search</b> · hybrid lexical + vector arms · permission-filtered before retrieval · citations kept') +
+      '<div id="srMeta" class="muted" style="margin-bottom:10px">' + (q ? 'Searching…' : 'Type in the bar above and press Enter.') + '</div>' +
+      '<div class="cols wide"><div id="srMain"></div><div id="srSide">' +
+        card('Engine status', 'Live from the API', '<div id="srSources" class="muted">Loading…</div>') +
+        card('How a query is answered', 'The pipeline behind the box',
+          row('1. Intent', 'question vs file lookup — decides answer mode', '') +
+          row('2. Retrieval', 'lexical + vector arms run together', '') +
+          row('3. Permissions', 'ACL filtered before ranking', '') +
+          row('4. Density gate', 'refuses when the corpus is too thin', '') +
+          row('5. Answer', 'verbatim sentences with citations', '')) +
+      '</div></div>';
+    if (q) P.runQuery(q);
+    else P.refreshSide();
+    return out;
+  };
+
+  P.runQuery = function (q) {
+    S.q = q;
+    var meta = $('srMeta'), main = $('srMain');
+    if (!main) return;
+    main.innerHTML = card('Searching…', 'query: ' + esc(q), '<div class="bar3"><i style="width:60%"></i></div>');
+    var sourcesParam = (S.scope && S.scope.indexOf("Everything") !== 0) ? S.scope : null;
+    API.search(q, sourcesParam, true).then(function (r) {
+      if (!r.ok || !r.body) {
+        meta.innerHTML = 'API unreachable (status ' + r.status + ') — start it with <code>cd nelabs-search/server &amp;&amp; npm run dev</code>';
+        main.innerHTML = card('No answer from the engine', 'The UI calls the real endpoint; the API or database is down.',
+          '<div class="muted">' + esc((r.error || '').slice(0, 200)) + '</div>');
+        return;
+      }
+      var b = r.body;
+      meta.innerHTML = 'intent <b>' + esc(b.intent || '?') + '</b> · ' + ((b.hits || []).length) + ' hits · ' +
+        (b.took_ms != null ? b.took_ms + ' ms' : '') + ' · trace <span class="mono">' + esc(String(b.trace_id || '').slice(0, 12)) + '</span>' +
+        (b.diagnostics && b.diagnostics.arms ? ' · arms: ' + esc(b.diagnostics.arms.join(' + ')) + ' · candidates ' + b.diagnostics.candidates + ' → ranked ' + b.diagnostics.ranked : '') +
+        ' · scope: ' + esc(S.scope);
+
+      var h = '';
+      if (b.refused) {
+        h += card('Refused by the density gate', 'A refusal is a real answer, not an error',
+          '<div class="ans">' + esc(b.reason || 'The corpus is too thin for a grounded answer.') + '</div>');
+      }
+      if (b.answer && b.answer.length) {
+        h += card('Answer', 'Verbatim sentences from your documents — nothing generated',
+          '<div class="ans">' + b.answer.map(function (a) {
+            return esc(a.text) + ' <span class="go" onclick="pseUi.openDoc(' + JSON.stringify(a.document_id) + ')">[' + esc(a.title) + ']</span>';
+          }).join('<br><br>') + '</div>' +
+          '<div class="labels"><span class="lab fact">verbatim</span><span class="lab calc">cited</span></div>');
+      }
+      if (b.hits && b.hits.length) {
+        h += card(b.hits.length + ' results', 'Ranked with your permissions applied',
+          b.hits.map(function (x) {
+            return row('<b>' + esc(x.title) + '</b><div class="muted" style="margin-top:3px">' + esc(x.snippet || '') + '</div>',
+              esc(x.source || '') + ' · ' + esc((x.path_segments || []).join(' / ')) + ' · ' + esc(String(x.modified_at || '').slice(0, 10)) +
+              ' · score ' + (x.score != null ? Number(x.score).toFixed(3) : '—') + ' · coverage ' + (x.coverage != null ? Number(x.coverage).toFixed(2) : '—'),
+              chip(x.permission_level || 'inherited', '') + go('Open', 'pseUi.openDoc(' + JSON.stringify(x.document_id) + ')'));
+          }).join(''));
+      } else if (!b.refused) {
+        h += card('No results', 'Nothing in your permitted scope matches “' + esc(q) + '”', '<div class="muted">Try fewer words or a different scope.</div>');
+      }
+      main.innerHTML = h;
+      P.refreshSide();
+    });
+  };
+
+  P.refreshSide = function () {
+    API.health().then(function (r) {
+      var db = r.body && r.body.db ? r.body.db : (r.status === 0 ? 'unreachable' : 'unknown');
+      var host = $('srSources');
+      if (host) host.innerHTML = row('API <span class="mono">:8790</span>', 'health: ' + esc((r.body && r.body.status) || String(r.status)),
+        chip(db === 'ok' ? 'db ok' : 'db ' + db, db === 'ok' ? 'ok' : 'bad'));
+    });
+    API.me().then(function (r) {
+      var rc = $('roleChip');
+      if (r.ok && r.body && r.body.user) {
+        rc.textContent = (r.body.user.display_name || r.body.user.email);
+        rc.title = r.body.user.email + ' · tenant ' + (r.body.tenant && r.body.tenant.slug);
+        S.identity = r.body.user.email;
+      } else if (rc) {
+        rc.textContent = 'not signed in';
+        rc.title = 'GET /api/v1/me → ' + r.status + ' (open /auth/login)';
+      }
+      var host = $('homeLive');
+      if (host) {
+        host.innerHTML = row('Signed in as', esc((r.body && r.body.user && r.body.user.email) || 'no session — open /auth/login'), chip(r.ok ? 'session ok' : 'no session', r.ok ? 'ok' : 'bad'));
+      }
+    });
+  };
+
+  P.openDoc = function (id) {
+    if (!id) { toast('No document id on this row'); return; }
+    toast('Opening document…');
+    API.doc(id, 'glance').then(function (r) {
+      if (!r.ok) {
+        showInfo('Document not available', r.status === 403
+          ? '403 — you do not have access to this document (permission enforced).'
+          : 'Status ' + r.status + ' — ' + ((r.body && r.body.error) || 'not found'), '');
+        return;
+      }
+      var d = r.body || {};
+      var meta = d.document || d;
+      var body = '';
+      if (d.chunks && d.chunks.length) {
+        body = d.chunks.slice(0, 8).map(function (c) { return '<div class="muted" style="margin:4px 0">' + esc(String(c.text || '').slice(0, 260)) + '</div>'; }).join('');
+      }
+      showInfo(esc(meta.title || 'Document'),
+        esc(meta.source || '') + ' · ' + esc(((meta.path_segments || []).join(' / ')) || meta.path || '') + ' · modified ' + esc(String(meta.modified_at || '').slice(0, 10)),
+        body, meta.id || id);
+    });
+  };
+
+  function showInfo(title, line, bodyHtml, docId) {
+    window.pse = window.pse || {};
+    window.pse.step = function () {};
+    window.pse.close = function () { document.getElementById('modal').classList.remove('on'); };
+    document.getElementById('moBody').innerHTML = '<h3>' + title + '</h3><div class="cs">' + (line || '') + '</div>' + (bodyHtml || '') +
+      '<div class="acts">' + (docId ? '<button class="btn pri" onclick="pseUi.openOriginal(\'' + docId + '\')">Open original</button>' : '') +
+      '<button class="btn" onclick="pse.close()">Close</button></div>';
+    document.getElementById('modal').classList.add('on');
+  }
+  P.openOriginal = function (id) {
+    API.doc(id, null).then(function (r) {
+      var url = (r.body && (r.body.url || r.body.signed_url)) || ('/api/v1/documents/' + id + '/content');
+      window.open(url, '_blank');
+    });
+  };
+
+  V.ask = function () {
+    var q = S.q || 'What needs my attention today?';
+    var ans = card('Answer', 'Grounded in 4 sources · ranked for ' + ROLES[S.role],
+      '<div class="ans">' + esc(q) + ' — <b>four items</b> are material today: ABC Traders follow-up (overdue 2 d), the vendor reply on Project Alpha (critical path, 4 d late), the pending 4% pricing exception, and a calibration certificate expiring in 3 days. <span class="cite">[1]</span><span class="cite">[2]</span><span class="cite">[3]</span>' +
+      '<div class="labels"><span class="lab fact">fact</span><span class="lab calc">calculated</span><span class="lab">assumption</span></div></div>' +
+      '<div class="why"><b>Why it matters</b> · Project Alpha carries the Q4 revenue target; the pricing exception blocks a 48k quotation; the certificate blocks shipment.</div>',
+      '<div class="acts">' + bt('Prepare follow-up', "pseUi.followup()", true) + bt('Create tasks', "pseUi.createTask()") + bt('Add to brief', "pseUi.toast('Added to tomorrow\u2019s executive brief')") + '</div>');
+    var ev = card('Evidence', 'Traceable sources — nothing without a citation',
+      row('QT-2291 quotation (latest)', 'Drive · Sep 18 · [1]', go('Open', "pseUi.toast('Source opened')")) +
+      row('Email thread — follow-up owed', 'Gmail · Sep 22 · [2]', go('Open', "pseUi.toast('Source opened')")) +
+      row('Alpha risk register', 'SharePoint · Sep 20 · [3]', go('Open', "pseUi.toast('Source opened')")) +
+      row('Decision log — vendor', 'Notion · Sep 19 · [4]', go('Open', "pseUi.toast('Source opened')")));
+    var panel = card('Next action — needs your confirmation', 'Dry-run diff, then policy check',
+      '<div class="diff"><span class="f">to</span><span class="old">—</span><span class="arw">&rarr;</span><span class="new">vendor@norlabs.io</span></div>' +
+      '<div class="diff"><span class="f">subject</span><span class="old">—</span><span class="arw">&rarr;</span><span class="new">RE: sensor module delivery — confirm ship date</span></div>' +
+      '<div class="diff"><span class="f">attach</span><span class="old">—</span><span class="arw">&rarr;</span><span class="new">QT-2291 follow-up note</span></div>' +
+      '<div class="acts">' + bt('Confirm & execute', "pseUi.followup()", true) + bt('Edit first', "pseUi.toast('Draft opened for editing')") + '</div>');
+    return head('Search & Ask', 'One box: exact search, semantic search, or a grounded answer — then the next action') +
+      '<div class="cols wide"><div>' + ans + ev + '</div><div>' + panel + '</div></div>';
+  };
+
+  V.attention = function () {
+    return head('Attention Center', '"What needs my attention?" — ranked exceptions, each with why-it-matters and evidence',
+      bt('Recompute now', "pseUi.toast('Recomputed 41 signals · 4 material')")) +
+      card('', '', NEEDS.map(function (n) {
+        return row('<b>' + esc(n[0]) + '</b>', esc(n[1]), chip(n[2], n[3]) +
+          bt('Acknowledge', "pseUi.ack(" + JSON.stringify(n[0]) + ")") + bt('Evidence', "pseUi.toast('Evidence: 2 sources')"));
+      }).join(''), '', true) +
+      card('Noise budget', 'Signals are ranked so the list stays short — 4 shown of 41 scanned',
+        '<div class="bar3"><i style="width:26%"></i></div><div class="muted" style="margin-top:7px">11% are material today · 89% filtered as low-impact</div>');
+  };
+
+  V.briefs = function () {
+    return head('Briefs', 'Readable documents, not dashboards — every line citation-linked') +
+      '<div class="cols wide"><div>' +
+      card('Daily brief — your work', 'Generated 07:00 from monitors and connectors',
+        '<div class="ans"><b>1. Overdue commitment.</b> QT-2291 follow-up is 2 days overdue (48k quotation, ABC Traders). <span class="cite">[1]</span><br>' +
+        '<b>2. Critical path.</b> Sensor-module vendor reply still pending; Project Alpha 4 days late. <span class="cite">[2]</span><br>' +
+        '<b>3. Decision waiting on you.</b> 4% pricing exception for ABC Traders. <span class="cite">[3]</span></div>' +
+        '<div class="acts">' + bt('Export PDF', "pseUi.toast('Brief exported (PDF)')", true) + bt('Send to my email', "pseUi.toast('Brief queued to your inbox')") + '</div>') +
+      '</div><div>' +
+      card('Executive brief', 'Snapshot across sales, delivery, finance, risk',
+        row('Sales', '2 quotes at risk · 1 overdue follow-up', chip('attention', 'warn')) +
+        row('Delivery', 'Project Alpha 4 d late', chip('attention', 'warn')) +
+        row('Margin', '21.8% · ▲ 0.6 pts', chip('stable', 'ok')) +
+        row('Decisions pending', '2 awaiting approval', chip('2', 'warn'))) +
+      '</div></div>';
+  };
+
+  V.assistant = function () {
+    return head('Assistant', 'Ask anything, get context, prepare work — grounded in what you may see',
+      bt('New conversation', "pseUi.toast('New assistant thread started')")) +
+      '<div class="cols wide"><div>' +
+      card('Ask about your work', '',
+        '<div style="display:flex;gap:8px;margin-bottom:10px"><input class="field" id="asQ" style="flex:1" placeholder="e.g. Prepare me for the ABC Traders meeting"><button class="btn pri" onclick="pseUi.assistantAsk()">Ask</button></div>' +
+        '<div id="asOut" class="muted">Ask a question, or pick a starter on the left of the search bar.</div>') +
+      '</div><div>' +
+      card('Capabilities', 'From the product definition',
+        row('Instant context', 'Assemble history, docs, tasks, meetings for any entity', go('Try', "pseUi.run('ABC Traders')")) +
+        row('Meeting preparation', 'Brief from prior meetings, open issues, commitments', go('Try', "pseUi.brief('ABC Traders')")) +
+        row('Work preparation', 'Draft emails, reports, agendas from evidence', go('Try', "pseUi.followup()")) +
+        row('Follow-up tracking', 'Commitments and overdue items', go('Open', "pseUi.go('attention')")) +
+        row('Action assistant', 'Approved actions with confirmation', go('Open', "pseUi.go('actions')"))) +
+      '</div></div>';
+  };
+
+  V.meetings = function () {
+    return head('Meetings', 'Meetings → decisions, commitments, tasks, owners and deadlines — with sources',
+      bt('New meeting brief', "pseUi.toast('Brief drafted from the last three meetings')")) +
+      grid(MEETINGS.map(function (m) {
+        return card(m[0], m[1],
+          '<div class="cs" style="margin:6px 0 4px"><b>Decisions</b></div><div class="muted">' + m[2].map(esc).join('<br>') + '</div>' +
+          '<div class="cs" style="margin:10px 0 4px"><b>Commitments → tasks</b></div>' +
+          m[3].map(function (t) { return row(esc(t[0]), esc(t[1]), chip(t[2], '')); }).join(''),
+          '<div class="acts">' + bt('Create tasks', "pseUi.tasksFrom(" + JSON.stringify(m[0]) + ")", true) + bt('Owner context', "pseUi.toast('Owner context opened')") + '</div>' +
+          '<div class="muted" style="margin-top:7px">source: ' + esc(m[4]) + '</div>');
+      }).join(''), 320);
+  };
+
+  V.decisions = function () {
+    return head('Decision Memory', 'Decision + rationale + owner + evidence + outcome — searchable organizational memory') +
+      '<input class="field" id="decQ" style="width:min(520px,100%);margin-bottom:12px" placeholder="Search decisions, owners, rationale…" oninput="pseUi.decFilter()">' +
+      card('', '', '<div id="decList"></div>');
+  };
+  P.decFilter = function () {
+    var q = (($('decQ') || {}).value || '').toLowerCase();
+    $('decList').innerHTML = DECISIONS.filter(function (d) {
+      return !q || (d[0] + d[1] + d[2]).toLowerCase().indexOf(q) >= 0;
+    }).map(function (d) {
+      return row('<b>' + esc(d[0]) + '</b><div class="muted" style="margin-top:2px">' + esc(d[1]) + '</div>',
+        'owner ' + esc(d[2]) + ' · ' + esc(d[3]) + ' · ' + d[5] + ' evidence items',
+        chip(d[4], d[4] === 'pending' ? 'bad' : 'ok') + go('Evidence', "pseUi.toast('3 evidence items: meeting notes, email, risk register')"));
+    }).join('') || '<div class="muted">No decisions match.</div>';
+  };
+
+  V.people = function () {
+    return head('People & Expertise', 'Skills derived from project history and documents — with evidence, not claims') +
+      '<div style="display:flex;gap:8px;max-width:640px;margin-bottom:12px"><input class="field" id="ppQ" style="flex:1" value="python automation" placeholder="Who has experience with…"><button class="btn pri" onclick="pseUi.peopleSearch()">Find expertise</button></div>' +
+      '<div id="ppRes"></div>';
+  };
+  P.peopleSearch = function () {
+    var q = (($('ppQ') || {}).value || '').toLowerCase();
+    var rows = PEOPLE.filter(function (p) { return !q || (p[2].join(' ') + p[1] + p[0]).toLowerCase().indexOf(q) >= 0; });
+    $('ppRes').innerHTML = grid(rows.map(function (p) {
+      return card(p[0], p[1], '<div class="muted">Matched on: ' + p[2].map(esc).join(' · ') + '</div>' +
+        '<div style="font-size:12.5px;margin-top:8px">' + esc(p[3]) + '</div>' + (p[4] ? '<div style="margin-top:8px">' + chip(p[4], 'warn') + '</div>' : ''),
+        '<div class="acts">' + bt('Evidence', "pseUi.toast('Project history + author records')") + bt('Ask about work', "pseUi.run('What has " + p[0] + " worked on?')") + '</div>');
+    }).join('') || card('No matches', 'Try another skill', '', ''));
+  };
+
+  V.projects = function () {
+    return head('Projects', 'Status, blockers, dependencies — and why something is late, with evidence',
+      bt('Dependency check', "pseUi.toast('Scanned 3 projects · 1 critical dependency flagged')")) +
+      grid(PROJECTS.map(function (p) {
+        return card(p[0], p[1], '<div class="muted">Blocker: ' + esc(p[3]) + '</div><div class="muted" style="margin-top:5px">Risk owner: ' + esc(p[4]) + '</div>' +
+          '<div style="margin-top:9px">' + (p[2] ? chip(p[2] + ' open blockers', 'warn') : chip('no blockers', 'ok')) + '</div>',
+          '<div class="acts">' + bt('Why delayed?', "pseUi.whyDelay(" + JSON.stringify(p[0]) + ")", true) + bt('Open context', "pseUi.toast('Project context: docs, tasks, meetings, decisions')") + '</div>');
+      }).join(''), 300) + '<div id="whyBox"></div>';
+  };
+  P.whyDelay = function (name) {
+    $('whyBox').innerHTML = card('Why ' + name + ' is late — contributing factors', 'Traced through dependencies, tasks and prior decisions',
+      '<div class="ans">1. Critical-path task <b>APL-127</b> (vendor sensor delivery) is <b>overdue 4 days</b> — owner Ravi K., assigned Sep 15. <span class="cite">[1]</span><br>' +
+      '2. The dependency owner was left unnamed in the Sep 10 standup. <span class="cite">[2]</span><br>' +
+      '3. A single-source vendor decision was recorded Sep 19 — mitigation, not cause. <span class="cite">[3]</span><br>' +
+      '4. Ravi K. is at 110% load and holds the only ETL knowledge. <span class="cite">[4]</span></div>',
+      '<div class="acts">' + bt('Prepare recovery email', "pseUi.followup()", true) + bt('Escalate', "pseUi.escalate()") + bt('Root cause explorer', "pseUi.rootCause()") + '</div>');
+  };
+  P.rootCause = function () { toast('Root cause: single-owner dependency + unnamed owner at standup'); };
+
+  V.customers = function () {
+    return head('Customers', 'Account context assembled instantly — orders, issues, commitments, next action',
+      bt('Account health scan', "pseUi.toast('3 accounts scanned · 1 needs action today')")) +
+      grid(CUSTOMERS.map(function (c) {
+        return card(c[0], c[1], '<div style="font-size:12.5px">Open: ' + esc(c[2]) + '</div>' +
+          '<div style="margin-top:9px">' + chip(c[3], c[3].indexOf('overdue') >= 0 ? 'bad' : 'ok') + '</div>',
+          '<div class="acts">' + bt('Meeting brief', "pseUi.brief(" + JSON.stringify(c[0]) + ")", true) + bt('Open context', "pseUi.toast('Customer context opened')") + '</div>');
+      }).join(''), 300);
+  };
+  P.brief = function (name) {
+    confirmFlow({
+      title: 'Prepare meeting brief — ' + name, approver: false,
+      diff: [['doc', '—', name + '_brief.docx'], ['sections', '—', 'history · orders · open issues · commitments · talking points'], ['citations', '—', '9 sources linked']],
+      just: 'Built from customer history, the open quotation, escalations and the last quarterly review.',
+      exec: 'Drafting the brief from retrieved evidence', readback: 'Brief created and stored — 9 citations attached.'
+    });
+  };
+
+  V.insights = function () {
+    return head('Insights', 'Raw records → trends, comparisons, anomalies — Ask why down to the evidence',
+      bt('Rebuild datasets', "pseUi.toast('Datasets refreshed · 12 KPIs recomputed')")) +
+      '<div class="kpis">' + kpi('Quote-to-order', '38%', '▼ 6 pts vs last quarter', 'bad') + kpi('On-time delivery', '82%', '▼ 4 pts · 2 projects', 'warn') +
+      kpi('RFQ response time', '2.4 d', '▲ improving · target 2 d', '') + kpi('Gross margin (RFQ)', '21.8%', '▲ 0.6 pts', '') + '</div>' +
+      card('Anomalies this week', 'Ranked by materiality — each links to evidence',
+        row('<b>Quote-to-order dropped 6 pts</b>', 'Concentrated in 2 product lines · 14 expired quotes', chip('material', 'warn') + go('Ask why', "pseUi.askWhy()")) +
+        row('<b>On-time delivery slipped 4 pts</b>', 'Both delays trace to the sensor-module vendor', chip('material', 'warn') + go('Ask why', "pseUi.askWhy()")) +
+        row('<b>RFQ response improved</b>', 'Automation handling 61% of first-pass quotes', chip('positive', 'ok'))) +
+      '<div id="whyK"></div>';
+  };
+  P.askWhy = function () {
+    $('whyK').innerHTML = card('Ask why', 'Drill: segment → product → customer → employee → time period',
+      '<div class="ans">• 6 pts of the drop sit in <b>2 product lines</b> (sensors, brackets). <span class="cite">[1]</span><br>' +
+      '• 78% of lost quotes were waiting on <b>vendor lead-time confirmation</b>. <span class="cite">[2]</span><br>' +
+      '• All affected quotes route through <b>Ravi K.</b> (only ETL owner). <span class="cite">[3]</span><br>' +
+      '• The shift begins the week the vendor slip was recorded. <span class="cite">[4]</span></div>',
+      '<div class="acts">' + bt('Turn into action', "pseUi.escalate()", true) + bt('Add to brief', "pseUi.toast('Added to tomorrow\u2019s executive brief')") + '</div>');
+  };
+
+  V.datasets = function () {
+    return head('Datasets', 'Structured fields extracted from PDFs, sheets, documents and conversations',
+      bt('New dataset', "pseUi.toast('Dataset builder opened — pick sources and fields')")) +
+      grid(DATASETS.map(function (d) {
+        return card(d[0], d[1], '<div class="muted">' + esc(d[2]) + '</div><div class="muted" style="margin-top:8px">' + esc(d[3]) + '</div>',
+          '<div class="acts">' + bt('Preview rows', "pseUi.toast('Showing first 50 rows')") + bt('Feed a KPI', "pseUi.toast('" + d[0] + " now feeds Quote-to-order')") + '</div>');
+      }).join(''), 300);
+  };
+
+  V.research = function () {
+    return head('Research', 'Multi-source research with approved web sources and recurring reports') +
+      '<div style="display:flex;gap:8px;max-width:660px;margin-bottom:12px"><input class="field" id="rsQ" style="flex:1" placeholder="Research topic…"><button class="btn pri" onclick="pseUi.runResearch()">Run research</button></div>' +
+      '<div id="rsOut">' + grid(RESEARCH.map(function (r) {
+        return card(r[0], r[2], '<div class="muted">Sources: ' + esc(r[1]) + '</div><div class="muted" style="margin-top:8px">' + esc(r[3]) + '</div>',
+          '<div class="acts">' + bt('Open findings', "pseUi.toast('Findings opened with citations')") + '</div>');
+      }).join(''), 300) + '</div>';
+  };
+  P.runResearch = function () {
+    var q = ($('rsQ').value || 'Vendor lead-time benchmarks');
+    $('rsOut').innerHTML = card('Research run — ' + esc(q), 'Scanning approved sources…',
+      '<div class="ans">✓ 4 internal document sets · ✓ 2 approved web sources · ✓ CRM history<br>' +
+      '<b>Findings</b><br>• Median vendor lead-time variance is 4.2 days across 3 suppliers. <span class="cite">[1]</span><br>' +
+      '• Sensor modules account for 71% of slippage. <span class="cite">[2]</span><br>' +
+      '• Two suppliers quote 6-day lead times but deliver in 9–11. <span class="cite">[3]</span></div>',
+      '<div class="acts">' + bt('Save as report', "pseUi.toast('Saved · attaches to the next brief')", true) + bt('Schedule weekly', "pseUi.toast('Recurring research scheduled · Mondays 07:00')") + '</div>');
+  };
+
+  V.actions = function () {
+    return head('Actions', 'Propose → policy check → dry-run diff → confirm → verified read-back',
+      bt('Action log', "pseUi.toast('18 executed actions with read-back')")) +
+      grid(ACTIONS.map(function (a) {
+        return card(a[0], a[1], '<div class="muted">' + esc(a[2]) + '</div><div style="margin-top:9px">' + chip(a[3], a[3] === 'ready' ? 'ok' : 'warn') + '</div>',
+          '<div class="acts">' + bt('Review & confirm', a[0].indexOf('Escalate') >= 0 ? 'pseUi.escalate()' : a[0].indexOf('follow') >= 0 ? 'pseUi.followup()' : "pseUi.tasksFrom('Meeting Sep 19')", true) + '</div>');
+      }).join(''), 300);
+  };
+
+  V.automation = function () {
+    return head('Automation', 'Scheduled briefings, recurring checks, alerts — proactive intelligence with evidence') +
+      card('Monitors', 'Toggle what runs without you asking',
+        MONITORS.map(function (m) {
+          return row('<b>' + esc(m[0]) + '</b><div class="muted" style="margin-top:2px">' + esc(m[1]) + ' · ' + esc(m[2]) + '</div>',
+            'last result: ' + esc(m[3]),
+            '<label class="muted" style="display:flex;align-items:center;gap:7px">' +
+            '<input type="checkbox" ' + (m[4] ? 'checked' : '') + ' onchange="pseUi.mon(' + JSON.stringify(m[0]) + ', this.checked)"> on</label>');
+        }).join('')) +
+      '<div style="height:12px"></div>' +
+      card('Alerts this week', 'Each alert links to the evidence and the owner',
+        row('<b>Commitment overdue 2 days</b>', 'QT-2291 follow-up · owner you', chip('open', 'bad') + go('Open', "pseUi.go('attention')")) +
+        row('<b>Vendor slip confirmed</b>', 'sensor module · 4 days', chip('mitigated', 'warn') + go('Open', "pseUi.go('attention')")));
+  };
+  P.mon = function (name, on) { toast(name + (on ? ' enabled' : ' paused')); };
+
+  V.graph = function () {
+    return head('Knowledge Graph', 'Person ↔ Department ↔ Customer ↔ Project ↔ Product ↔ Meeting ↔ Document ↔ Task ↔ Decision ↔ KPI ↔ Outcome — permission-aware',
+      bt('Open graph explorer', "pseUi.toast('Graph explorer: 11 entity types · 9 relationship kinds')")) +
+      '<div style="display:flex;gap:8px;max-width:680px;margin-bottom:12px"><input class="field" id="gqQ" style="flex:1" placeholder="Ask a relationship question… e.g. Who owns ABC Traders?"><button class="btn pri" onclick="pseUi.graphAsk()">Ask graph</button></div>' +
+      '<div id="gqOut"></div>' +
+      grid(RELS.map(function (r) {
+        return card(r[0] + ' → ' + r[1], r[2], '<div class="muted">Traversal is permission-filtered per user.</div>', '');
+      }).join(''), 240);
+  };
+  P.graphAsk = function () {
+    var q = ($('gqQ').value || 'Who owns ABC Traders?');
+    $('gqOut').innerHTML = card('Answer — ' + esc(q), 'Traversed the graph with your permissions',
+      '<div class="ans"><b>Sales (you)</b> own ABC Traders. Linked: 14 orders, open quotation QT-2291, 2 escalations this quarter, 1 project dependency (Project Alpha supplies them).' +
+      '<div class="muted" style="margin-top:7px">Path: Person → Customer → Orders → Quotation → Project · 4 restricted nodes hidden by the permission check.</div></div>',
+      '<div class="acts">' + bt('Open customer context', "pseUi.go('customers')", true) + bt('Ask why', "pseUi.askWhy()") + '</div>');
+    toast('Graph traversal complete · permissions applied');
+  };
+
+  V.admin = function () {
+    return head('Admin & Security', 'Connector health, permissions, indexing, audit and search analytics',
+      bt('Run health check', "pseUi.toast('All connectors healthy except Meetings (degraded)')")) +
+      '<div class="cols wide"><div>' +
+      card('Connectors', 'Source-level control — disable by role', 
+        row('SharePoint', '312 documents · indexed 12 min ago', chip('healthy', 'ok') + bt('Disable', "pseUi.toast('SharePoint disabled for Staff role')")) +
+        row('Gmail', 'connected · push sync', chip('healthy', 'ok') + bt('Disable', "pseUi.toast('Gmail disabled for Staff role')")) +
+        row('Jira', 'projects + tasks', chip('healthy', 'ok') + bt('Disable', "pseUi.toast('Jira disabled for Staff role')")) +
+        row('Meetings', 'transcripts delayed 2 h', chip('degraded', 'warn') + bt('Reindex', "pseUi.toast('Reindex queued for Meetings')"))) +
+      '</div><div>' +
+      card('Search analytics', 'Quality and usage',
+        row('Queries today', '214 · 0 failed', chip('ok', 'ok')) +
+        row('Answer acceptance', '87% with citations', chip('ok', 'ok')) +
+        row('Empty results', '3 topics (knowledge gaps)', chip('3', 'warn')) +
+        row('Permission denials', '7 (expected — restricted docs)', chip('logged', ''))) +
+      card('Audit trail', 'Sensitive searches and actions',
+        row('Action executed', 'Follow-up email sent · QT-2291 · you · 09:12', go('Open', "pseUi.toast('Audit entry opened')")) +
+        row('Restricted access denied', 'Board-only risk memo · you · 08:40', go('Open', "pseUi.toast('Audit entry opened')"))) +
+      '</div></div>';
+  };
+
+  V.map = function () {
+    var MODS = [
+      ['Universal Business Search', 'live'], ['Personal AI Assistant', 'live'], ['Business Knowledge Graph', 'live'],
+      ['Business Dataset Builder', 'live'], ['Insight & Analytics Engine', 'live'], ['Attention Center', 'live'],
+      ['CEO / Executive Brief', 'live'], ['Meeting Intelligence', 'live'], ['Decision Memory', 'live'],
+      ['People & Expertise Finder', 'live'], ['Project Intelligence', 'live'], ['Customer Intelligence', 'live'],
+      ['Research Engine', 'live'], ['Action & Workflow Assistant', 'live'], ['Automation & Monitoring', 'live'],
+      ['Admin, Security & Governance', 'live']
+    ];
+    return head('System Map', 'All 16 product modules from the definition, and where each lives in this window') +
+      grid(MODS.map(function (m, i) {
+        return card((i + 1) + '. ' + m[0], '', '<div class="muted">UI: ' + (m[1] === 'live' ? 'live' : 'planned') + ' · backend: per architecture (§14)</div>', '');
+      }).join(''), 260);
+  };
+
+  /* ================== helpers used by views ================== */
+  P.toast = toast;
+  P.openNeed = function (t) {
+    confirmFlow({
+      title: 'Act on: ' + t, approver: false,
+      diff: [['owner', '—', 'you'], ['action', '—', 'follow-up draft + task'], ['due', '—', 'today']],
+      just: 'Justified by the commitment logged in your email and the open quotation.',
+      exec: 'Creating the task and drafting the follow-up', readback: 'Task created and draft saved — both re-read from the system.'
+    });
+  };
+  P.ack = function (t) { toast('Acknowledged: ' + t); };
+  P.createTask = function () {
+    confirmFlow({
+      title: 'Create task from this answer', approver: false,
+      diff: [['jira', '—', 'new task: follow-up QT-2291'], ['assignee', '—', 'you'], ['due', '—', 'today']],
+      just: 'Derived from the overdue commitment and the open quotation.',
+      exec: 'Writing the task to Jira', readback: 'Task ABC-512 created and read back from Jira.'
+    });
+  };
+  P.followup = function () {
+    confirmFlow({
+      title: 'Prepare and send follow-up — QT-2291', approver: false,
+      diff: [['to', '—', 'customer@abctraders.example'], ['subject', '—', 'RE: Quotation QT-2291 — confirming next steps'], ['attach', '—', 'QT-2291 follow-up note']],
+      just: 'Justified by sources [1] [2]: quotation open 6 days, follow-up overdue 2 days.',
+      exec: 'Sending via connected mail system', readback: 'Message sent — message-id re-read from the mail system.'
+    });
+  };
+  P.escalate = function () {
+    confirmFlow({
+      title: 'Escalate APL-127 to the vendor', approver: true,
+      diff: [['jira', 'APL-127: normal', 'APL-127: escalated'], ['watchers', 'team', 'team + Head of Ops'], ['due', 'Sep 30', 'Sep 26']],
+      just: 'Justified by source [3]: critical-path task overdue 4 days. High impact — second approver required.',
+      exec: 'Requesting approval, then writing to Jira', readback: 'Escalation recorded and read back from Jira.'
+    });
+  };
+  P.tasksFrom = function (src) {
+    confirmFlow({
+      title: 'Create tasks from ' + src, approver: false,
+      diff: [['jira', '—', '2 tasks'], ['owner', '—', 'Ravi K., Priya S.'], ['due', '—', 'Sep 20 / Sep 22']],
+      just: 'Extracted from the meeting record with owners and dates.',
+      exec: 'Creating tasks', readback: '2 tasks created and read back from Jira.'
+    });
+  };
+  P.assistantAsk = function () {
+    var q = ($('asQ').value || 'What do I need to do today?');
+    $('asOut').innerHTML = '<div class="ans" style="margin-top:6px"><b>' + esc(q) + '</b><br>' +
+      'Two items: the ABC Traders follow-up (overdue 2 d) and the vendor reply on Project Alpha (critical path, 4 d late). ' +
+      'Both have drafts ready — say the word and I will prepare them. <span class="cite">[1]</span><span class="cite">[2]</span></div>' +
+      '<div class="acts">' + bt('Prepare follow-up', 'pseUi.followup()', true) + bt('Create tasks', 'pseUi.createTask()') + '</div>';
+  };
+  P.go = function (v) { location.hash = '#' + v; render(v); };
+
+  /* ================== router ================== */
+  var ALIAS = { '': 'home', home: 'home', search: 'search', ask: 'ask', attention: 'attention', briefs: 'briefs', assistant: 'assistant', meetings: 'meetings', decisions: 'decisions', people: 'people', projects: 'projects', customers: 'customers', insights: 'insights', datasets: 'datasets', research: 'research', actions: 'actions', automation: 'automation', graph: 'graph', admin: 'admin', map: 'map' };
+  var BACKED = { search: 1, home: 1 };
+  function render(v) {
+    var key = ALIAS[v] || 'home';
+    S.view = key;
+    window.scrollTo(0, 0);
+    var banner = (BACKED[key] || key === 'admin') ? '' :
+      '<div class="card" style="border-left:3px solid var(--warn);background:#fdf9ef">' +
+      '<div class="ch">Interface only — backend is Phase 1+ in the implementation plan</div>' +
+      '<div class="muted" style="margin-top:4px">Search, documents and auth run live against the real API. This module\u2019s endpoints are not built yet, so the layout below is the agreed contract, not live data.</div></div>';
+    $('view').innerHTML = banner + (V[key] || V.home)();
+    if (key === 'decisions') P.decFilter();
+    if (key === 'people') P.peopleSearch();
+    document.querySelectorAll('.snav').forEach(function (el) { el.classList.toggle('on', el.dataset.v === key); });
+    if (!document.querySelector('.nav-i')) { /* standalone: own sidebar only */ }
+    document.title = 'NeLabs — Personal Search Engine of Business · ' + key;
+    if (key === 'home' || key === 'search') P.refreshSide();
+  }
+  function parseHash() {
+    var raw = location.hash.replace('#', '');
+    var parts = raw.split('/');
+    if (parts[0] === 'search' && parts[1]) S.q = decodeURIComponent(parts.slice(1).join('/'));
+    return parts[0];
+  }
+  window.pseRender = render;   /* the chrome sidebar calls this */
+
+  function boot() {
+    $('hdIco').innerHTML = ic('search', 16);
+    $('hdMode').querySelectorAll('b').forEach(function (b) {
+      b.addEventListener('click', function () { P.setMode(b.dataset.m); });
+    });
+    $('hdq').addEventListener('input', P.suggest);
+    $('hdq').addEventListener('focus', P.suggest);
+    $('hdq').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') P.run($('hdq').value.trim());
+      if (e.key === 'Escape') P.close();
+    });
+    $('hdScope').addEventListener('click', P.scopeToggle);
+    $('roleChip').addEventListener('click', P.cycleRole);
+    document.addEventListener('click', function (e) {
+      if (!$('hdBar').contains(e.target)) P.close();
+    });
+    $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeModal(); });
+    window.addEventListener('hashchange', function () { render(location.hash.replace('#', '')); });
+    buildSide(); render(parseHash());
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in — Workspace</title>
+<style>
+  :root {
+    --ink: #23272E; --navy: #1F3A67; --blue: #2563EB; --soft: #EBF1FE;
+    --muted: #6B7280; --ground: #F7F9FF; --border: #E2E8F0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: var(--ground); color: var(--ink);
+    font-family: Inter, -apple-system, "Segoe UI", system-ui, sans-serif;
+  }
+  .card {
+    width: min(400px, calc(100vw - 32px)); background: #fff;
+    border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: 0 10px 26px rgba(20,24,30,.10); padding: 28px;
+  }
+  .mark {
+    display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px;
+    font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  }
+  .mark span {
+    display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px;
+    background: var(--soft); color: var(--navy); font-weight: 700; font-size: 10px; letter-spacing: 0;
+  }
+  h1 { margin: 0 0 6px; font-size: 20px; color: var(--navy); font-weight: 600; }
+  p.sub { margin: 0 0 20px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  label { display: block; font-size: 12px; font-weight: 500; color: var(--navy); margin-bottom: 6px; }
+  input {
+    width: 100%; padding: 11px 13px; font-size: 14px; font-family: inherit;
+    border: 1px solid var(--border); border-radius: 9px; background: #fff; color: var(--ink);
+    outline: none; margin-bottom: 14px;
+  }
+  input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+  button {
+    width: 100%; padding: 11px 16px; font-size: 14px; font-weight: 600; font-family: inherit;
+    color: #fff; background: var(--blue); border: 0; border-radius: 50px; cursor: pointer;
+    transition: background .15s ease;
+  }
+  button:hover { background: #1D4ED8; }
+  button:disabled { opacity: .6; cursor: default; }
+  .msg { margin-top: 14px; font-size: 12.5px; line-height: 1.5; min-height: 18px; }
+  .msg.bad { color: #B42318; }
+  .msg.ok { color: #067647; }
+  .alt { margin-top: 16px; font-size: 12px; color: var(--muted); text-align: center; }
+  .alt a { color: var(--blue); text-decoration: none; }
+</style>
+</head>
+<body>
+  <form class="card" id="f">
+    <div class="mark"><span>WS</span> Workspace</div>
+    <h1>Sign in</h1>
+    <p class="sub">Use the email address your workspace administrator gave you.</p>
+
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" required>
+
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+
+    <button id="go" type="submit">Sign in</button>
+    <div class="msg" id="msg"></div>
+    <div class="alt">No account yet? <a href="#" id="signupLink">Create one</a></div>
+  </form>
+
+<script>
+(function () {
+  var f = document.getElementById('f');
+  var msg = document.getElementById('msg');
+  var go = document.getElementById('go');
+
+  function say(text, tone) {
+    msg.textContent = text;
+    msg.className = 'msg' + (tone ? ' ' + tone : '');
+  }
+
+  function post(url, body) {
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        return { ok: r.ok, status: r.status, body: j };
+      });
+    });
+  }
+
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = document.getElementById('email').value.trim();
+    var password = document.getElementById('password').value;
+    if (!email || !password) { say('Enter your email and password.', 'bad'); return; }
+    go.disabled = true;
+    say('Signing in\u2026');
+    post('/auth/password', { email: email, password: password }).then(function (r) {
+      if (r.ok) {
+        say('Signed in. Opening your workspace\u2026', 'ok');
+        window.location.href = '/';
+        return;
+      }
+      go.disabled = false;
+      if (r.body.error === 'email_not_verified') {
+        say('Confirm your email address first — the verification link was issued when the account was created.', 'bad');
+      } else if (r.body.error === 'invalid_credentials') {
+        // One message for a missing account and a wrong password: saying which
+        // would confirm to a stranger that a person works here.
+        say('That email and password do not match an account.', 'bad');
+      } else {
+        say(r.body.detail || 'Could not sign in. Try again.', 'bad');
+      }
+    }).catch(function () {
+      go.disabled = false;
+      say('The engine is not reachable right now.', 'bad');
+    });
+  });
+
+  document.getElementById('signupLink').addEventListener('click', function (e) {
+    e.preventDefault();
+    var email = document.getElementById('email').value.trim();
+    var password = document.getElementById('password').value;
+    if (!email || password.length < 8) {
+      say('Enter an email and a password of at least 8 characters first.', 'bad');
+      return;
+    }
+    post('/auth/register', { email: email, password: password }).then(function (r) {
+      if (r.ok && r.body.verify_url) {
+        say('Account created. Confirming\u2026', 'ok');
+        window.location.href = r.body.verify_url;
+        return;
+      }
+      if (r.body.error === 'email_taken') { say('That email already has an account — sign in instead.', 'bad'); return; }
+      say(r.body.detail || 'Could not create the account.', 'bad');
+    }).catch(function () { say('The engine is not reachable right now.', 'bad'); });
+  });
+})();
+</script>
+</body>
+</html>

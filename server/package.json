@@ -1,0 +1,51 @@
+{
+  "name": "nelabs-search-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "migrate": "node-pg-migrate -m migrations up",
+    "migrate:down": "node-pg-migrate -m migrations down",
+    "migrate:create": "node-pg-migrate -m migrations create",
+    "seed": "tsx src/seed.ts",
+    "ingest": "tsx src/workers/ingestOnce.ts",
+    "calibrate": "tsx src/scripts/calibrate.ts",
+    "backfill": "tsx src/scripts/backfill.ts",
+    "test": "node --test --import tsx test/*.test.ts",
+    "audit:security": "node scripts/security-audit.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1138.0",
+    "@aws-sdk/s3-request-presigner": "^3.1138.0",
+    "@fastify/cookie": "^11.0.2",
+    "@fastify/static": "^10.1.7",
+    "@huggingface/transformers": "^4.3.0",
+    "adm-zip": "^0.6.1",
+    "dotenv": "^16.4.7",
+    "fastify": "^5.2.0",
+    "node-pg-migrate": "^7.9.0",
+    "pdf-parse": "^2.4.5",
+    "pg": "^8.13.1",
+    "pino-pretty": "^13.0.0",
+    "sharp": "^0.35.5",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.11.10",
+    "eslint": "^9.17.0",
+    "prettier": "^3.4.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.1"
+  }
+}

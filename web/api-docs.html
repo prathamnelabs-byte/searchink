@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SearchInk API Reference</title>
+<style>
+:root{
+  --ink:#0F172A; --muted:#64748B; --line:#E6E9F0; --bg:#FFFFFF; --soft:#F8FAFC;
+  --blue:#1A56DB; --navy:#0F2E6B; --green:#0E9F6E; --amber:#B45309;
+  --code:#F7F9FC; --codeink:#1E293B;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,-apple-system,'Segoe UI',sans-serif;color:var(--ink);background:var(--bg);font-size:14.5px;line-height:1.62}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;height:56px;padding:0 22px;
+     background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.logo{font-weight:700;letter-spacing:.16em;font-size:13px;color:var(--navy)}
+.crumb{color:var(--muted);font-size:13px}
+.top .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pill{font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:268px minmax(0,1fr);align-items:start}
+.side{position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;border-right:1px solid var(--line);padding:18px 12px 40px}
+.filter{width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:12.5px;margin-bottom:14px}
+.filter:focus{outline:2px solid #DBE6FF;border-color:var(--blue)}
+.navgroup{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:#94A3B8;margin:16px 8px 6px;font-weight:600}
+.navitem{display:flex;align-items:center;gap:9px;padding:6px 9px;border-radius:8px;text-decoration:none;color:#334155;font-size:13px}
+.navitem:hover{background:var(--soft)}
+.navitem.on{background:#EEF3FF;color:var(--blue);font-weight:600}
+.dot{width:6px;height:6px;border-radius:50%;flex:0 0 auto}
+.dot.get{background:var(--green)} .dot.post{background:var(--blue)} .dot.patch{background:var(--amber)} .dot.delete{background:#DC2626}
+main{padding:34px 44px 90px;max-width:840px}
+section.ep{padding-bottom:46px;margin-bottom:46px;border-bottom:1px solid var(--line)}
+section.ep:last-child{border-bottom:0}
+.ep-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.method{font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:6px;color:#fff}
+.method.get{background:var(--green)} .method.post{background:var(--blue)}
+.method.patch{background:var(--amber)} .method.delete{background:#DC2626}
+.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:var(--soft);
+      border:1px solid var(--line);padding:3px 9px;border-radius:7px}
+.scope{font-size:11.5px;color:var(--muted)}
+h1{font-size:26px;letter-spacing:-.02em;margin:14px 0 8px;line-height:1.25}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#94A3B8;margin:30px 0 10px;font-weight:600}
+.blurb{color:#3F4A5A;margin:0 0 18px;font-size:14.5px}
+table.params{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+table.params th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8;
+                border-bottom:1px solid var(--line);padding:8px 10px;font-weight:600}
+table.params td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.params td.desc{color:#475569}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.loc,.type{font-size:11.5px;color:var(--muted);background:var(--soft);border:1px solid var(--line);padding:2px 7px;border-radius:6px}
+.req{font-size:11px;color:#9A3412;background:#FFF7ED;border:1px solid #FED7AA;padding:2px 7px;border-radius:999px}
+.opt{font-size:11px;color:var(--muted);background:var(--soft);border:1px solid var(--line);padding:2px 7px;border-radius:999px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:0}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:9px 12px;font:inherit;font-size:12.5px;
+     color:var(--muted);cursor:pointer;margin-bottom:-1px}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+.code{background:var(--code);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;overflow:auto}
+.pane{display:none;margin:0;padding:16px 18px;font-size:12.5px;line-height:1.65;color:var(--codeink);white-space:pre;overflow-x:auto}
+.pane.on{display:block}
+.lead{font-size:15px;color:#3F4A5A}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.box{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.box b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#94A3B8;margin-bottom:6px}
+.note{border-left:3px solid var(--blue);background:#EFF4FF;padding:12px 14px;border-radius:0 8px 8px 0;margin:16px 0;font-size:13.5px}
+.note.warn{border-color:var(--amber);background:#FFF8EC}
+table.plain{width:100%;border-collapse:collapse;font-size:13px}
+table.plain td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.plain td:first-child{white-space:nowrap}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.side{display:none}main{padding:24px}}
+</style></head>
+<body>
+<div class="top">
+  <span class="logo">SEARCHINK</span>
+  <span class="crumb">API Reference</span>
+  <span class="sp">
+    <span class="pill">v1</span>
+    <span class="pill">12 scopes</span>
+    <span class="pill">60 req/min</span>
+  </span>
+</div>
+<div class="layout">
+  <aside class="side">
+    <input class="filter" id="filter" placeholder="Filter endpoints…" autocomplete="off">
+    <div class="navgroup">Getting started</div>
+    <a class="navitem" href="#intro">Introduction</a>
+    <a class="navitem" href="#auth">Authentication</a>
+    <a class="navitem" href="#errors">Errors and limits</a>
+    <a class="navitem" href="#webhooks">Webhooks</a>
+    <a class="navitem" href="#mcp">MCP</a>
+    <div class="navgroup">Context</div><a class="navitem" href="#ask" data-id="ask"><span class="dot post"></span>Ask a question</a><a class="navitem" href="#ask-async" data-id="ask-async"><span class="dot post"></span>Ask asynchronously</a><a class="navitem" href="#job" data-id="job"><span class="dot get"></span>Get a job</a><div class="navgroup">Retrieval</div><a class="navitem" href="#search" data-id="search"><span class="dot get"></span>Search</a><a class="navitem" href="#context" data-id="context"><span class="dot get"></span>Assemble context</a><a class="navitem" href="#document" data-id="document"><span class="dot get"></span>Read a document</a><a class="navitem" href="#departments" data-id="departments"><span class="dot get"></span>List departments</a><a class="navitem" href="#changes" data-id="changes"><span class="dot get"></span>What changed</a><a class="navitem" href="#graph" data-id="graph"><span class="dot get"></span>Related entities</a><a class="navitem" href="#sources" data-id="sources"><span class="dot get"></span>Connected sources</a><div class="navgroup">Reference</div><a class="navitem" href="#me" data-id="me"><span class="dot get"></span>Who am I</a><a class="navitem" href="#agent" data-id="agent"><span class="dot get"></span>API description</a><a class="navitem" href="#openapi" data-id="openapi"><span class="dot get"></span>OpenAPI contract</a>
+  </aside>
+  <main>
+    <section class="ep" id="intro" data-group="start">
+      <h1>SearchInk API</h1>
+      <p class="lead">A context layer for AI applications. The engine holds what a business knows —
+      documents, mail, chat, notes — and returns the part that matters for a question, with the evidence
+      behind it. The model stays the writer; SearchInk supplies what it was missing.</p>
+      <div class="grid2">
+        <div class="box"><b>Base URL</b><code>https://api.searchink.in</code></div>
+        <div class="box"><b>Auth</b><code>Authorization: Bearer sk_live_…</code></div>
+        <div class="box"><b>Format</b><code>application/json</code></div>
+        <div class="box"><b>Contract</b><code>/api/v1/openapi.json</code></div>
+      </div>
+      <h3>How a call usually goes</h3>
+      <table class="plain">
+        <tr><td><b>1</b></td><td><code>GET /api/v1/search</code> — does the workspace know anything about this?</td></tr>
+        <tr><td><b>2</b></td><td><code>GET /api/v1/documents/{id}</code> — read the document the search found.</td></tr>
+        <tr><td><b>3</b></td><td>Write the answer in your own model, citing the titles you read.</td></tr>
+      </table>
+      <div class="note">Give the model retrieval tools, not an answer. Calling <code>/ask</code> and then
+      rewording its output puts two models between the document and the reader.</div>
+    </section>
+
+    <section class="ep" id="auth" data-group="start">
+      <h1>Authentication</h1>
+      <p class="blurb">Every request carries an API key. A key resolves to a person in a workspace, so the
+      results are filtered to what that person is allowed to read — the key cannot see more than its owner.</p>
+      <div class="tabs"><button class="tab on" data-t="aut-0">cURL</button><button class="tab" data-t="aut-1">Python</button></div>
+      <div class="code">
+        <pre class="pane on" id="aut-0"><code>curl "https://api.searchink.in/api/v1/search?q=warranty" \
+  -H "Authorization: Bearer sk_live_…"</code></pre>
+        <pre class="pane" id="aut-1"><code>requests.get(
+    "https://api.searchink.in/api/v1/search",
+    params={"q": "warranty"},
+    headers={"Authorization": "Bearer sk_live_…"},
+)</code></pre>
+      </div>
+      <h3>Scopes</h3>
+      <table class="plain">
+        <tr><td><code>search</code></td><td>Search, and the snippets inside results.</td></tr>
+        <tr><td><code>context</code></td><td>Context assembly and corpus analytics.</td></tr>
+        <tr><td><code>documents</code></td><td>Document metadata, extracted text, related documents.</td></tr>
+        <tr><td><code>departments</code></td><td>Department listing and contents.</td></tr>
+        <tr><td><code>changes</code></td><td>What changed over time.</td></tr>
+        <tr><td><code>graph</code></td><td>Related entities.</td></tr>
+        <tr><td><code>media</code></td><td>Images and video metadata.</td></tr>
+        <tr><td><code>meetings</code></td><td>Meeting records and actions.</td></tr>
+        <tr><td><code>conversations</code></td><td>Mail and chat threads.</td></tr>
+        <tr><td><code>sources</code></td><td>What is connected.</td></tr>
+        <tr><td><code>ask</code></td><td>The engine's own answering model.</td></tr>
+        <tr><td><code>write</code></td><td>Create documents and records. Never granted by default.</td></tr>
+      </table>
+      <div class="note warn">A key reaches only the endpoints in this reference. Roles, settings, sources
+      management, the filesystem and system control return <code>403 endpoint_not_available_to_api_keys</code>
+      even for a valid key.</div>
+    </section>
+
+    <section class="ep" id="errors" data-group="start">
+      <h1>Errors and limits</h1>
+      <table class="plain">
+        <tr><td><code>400</code></td><td>Malformed request — the body or a parameter failed validation.</td></tr>
+        <tr><td><code>401</code></td><td>Missing, invalid, revoked or expired key.</td></tr>
+        <tr><td><code>403</code></td><td>The key lacks the scope this endpoint needs, or the endpoint is in-app only.</td></tr>
+        <tr><td><code>404</code></td><td>The record does not exist in this workspace.</td></tr>
+        <tr><td><code>429</code></td><td>Rate limit (<code>rate_limited</code>) or monthly allowance (<code>quota_exceeded</code>).</td></tr>
+      </table>
+      <h3>Every response carries the budget</h3>
+      <table class="plain">
+        <tr><td><code>x-ratelimit-limit</code></td><td>Requests allowed per minute for this key.</td></tr>
+        <tr><td><code>x-ratelimit-remaining</code></td><td>Requests left in the current window.</td></tr>
+        <tr><td><code>retry-after</code></td><td>Seconds to wait, sent with a 429.</td></tr>
+        <tr><td><code>x-quota-limit</code></td><td>Monthly call allowance, when one is set.</td></tr>
+      </table>
+      <div class="note">The limit is 60 requests per minute by default and is counted in the database, so a
+      restart does not hand out a fresh budget.</div>
+    </section>
+
+    <section class="ep" id="webhooks" data-group="start">
+      <h1>Webhooks</h1>
+      <p class="blurb">Submit a job with <code>callback_url</code> and the result is POSTed to you when it is
+      ready. Every delivery is signed, because a callback URL is not a secret.</p>
+      <div class="code"><pre class="pane on"><code>POST https://your-app.example/searchink/hook
+x-searchink-signature: t=1762924800,v1=8f14e45fceea167a5a36dedd4bea2543…
+content-type: application/json
+
+{
+  "job_id": "b8849891-fb14-4530-8ef2-90fc45588d50",
+  "status": "done",
+  "answer": "We agreed a 10% discount with Rameshbhai. [2]",
+  "evidence": [{ "title": "Email thread - Rameshbhai - pricing", "source": "local-searchink-demo" }]
+}</code></pre></div>
+      <h3>Verifying a delivery</h3>
+      <table class="plain">
+        <tr><td><b>1</b></td><td>Split the header at the comma into <code>t</code> (Unix seconds) and <code>v1</code>.</td></tr>
+        <tr><td><b>2</b></td><td>Compute <code>HMAC-SHA256(secret, "t" + "." + raw_body)</code>.</td></tr>
+        <tr><td><b>3</b></td><td>Compare with <code>v1</code> in constant time.</td></tr>
+        <tr><td><b>4</b></td><td>Reject anything older than a couple of minutes — the timestamp is inside the signature so a replay is detectable.</td></tr>
+      </table>
+      <div class="note warn">Deliveries are attempted once with a ten-second timeout. There is no retry
+      queue, so treat a missed callback as a missed notification and poll the job instead.</div>
+    </section>
+
+
+    <section class="ep" id="mcp" data-group="start">
+      <h1>MCP</h1>
+      <p class="blurb">The same retrieval, exposed as a Model Context Protocol server so an AI
+      client can call it as a tool rather than you writing HTTP by hand. This is the surface
+      ChatGPT Apps, Claude connectors, Claude Code, Cursor and Hermes attach to.</p>
+      <div class="grid2">
+        <div class="box"><b>Endpoint</b><code>https://api.searchink.in/api/v1/mcp</code></div>
+        <div class="box"><b>Transport</b><code>Streamable HTTP, JSON-RPC 2.0</code></div>
+      </div>
+      <h3>Tools</h3>
+      <table class="plain">
+        <tr><td><code>searchink_search</code></td><td>Ranked documents for a query. Scope <code>search</code>.</td></tr>
+        <tr><td><code>searchink_context</code></td><td>Everything about one subject, with a summary. Scope <code>context</code>.</td></tr>
+        <tr><td><code>searchink_read_document</code></td><td>Full extracted text of one document. Scope <code>documents</code>.</td></tr>
+        <tr><td><code>searchink_departments</code></td><td>Departments with counts. Scope <code>departments</code>.</td></tr>
+        <tr><td><code>searchink_ask</code></td><td>The engine's own answer, with evidence. Scope <code>ask</code>.</td></tr>
+      </table>
+      <div class="note">Each tool enforces its own scope, so one key can be given search without
+      being able to ask. A key that lacks a scope gets a plain-English refusal naming it.</div>
+      <h3>Calling it</h3>
+      <div class="code"><pre class="pane on"><code>curl -X POST "https://api.searchink.in/api/v1/mcp"   -H "Authorization: Bearer sk_live_…"   -H "content-type: application/json"   -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+      "name": "searchink_search",
+      "arguments": { "query": "Rameshbhai", "limit": 3 }
+    }
+  }'</code></pre></div>
+      <h3>If the client only takes a URL</h3>
+      <p class="blurb">Some connector dialogs offer no header field. This endpoint alone accepts
+      the key in the query string, and nothing else does:</p>
+      <div class="code"><pre class="pane on"><code>https://api.searchink.in/api/v1/mcp?key=sk_live_…</code></pre></div>
+      <div class="note warn">A key in a URL is written to access logs, so prefer the header where
+      the client allows it. Revoke and reissue from Settings → API access if one leaks.</div>
+    </section>
+
+    
+  <section class="ep" id="ask" data-group="Context">
+    <div class="ep-head">
+      <span class="method post">POST</span>
+      <code class="path">/api/v1/ask</code>
+      <span class="scope">scope: ask</span>
+    </div>
+    <h1>Ask a question</h1>
+    <p class="blurb">Returns an answer grounded in the workspace, together with the passages it came from. The engine decides what to read; the caller decides what to do with it.</p>
+
+    <h3 id="ask-params">Parameters</h3>
+    <table class="params">
+      <thead><tr><th>Name</th><th>In</th><th>Type</th><th></th><th>Description</th></tr></thead>
+      <tbody>
+      <tr>
+        <td><code>question</code></td>
+        <td><span class="loc">body</span></td>
+        <td><span class="type">string</span></td>
+        <td><span class="req">required</span></td>
+        <td class="desc">The question. 2–1000 characters.</td>
+      </tr>
+      <tr>
+        <td><code>conversation_id</code></td>
+        <td><span class="loc">body</span></td>
+        <td><span class="type">string</span></td>
+        <td><span class="opt">optional</span></td>
+        <td class="desc">Continue an existing thread instead of starting a new one.</td>
+      </tr>
+      <tr>
+        <td><code>limit</code></td>
+        <td><span class="loc">body</span></td>
+        <td><span class="type">integer</span></td>
+        <td><span class="opt">optional</span></td>
+        <td class="desc">Maximum passages to consider. 1–20, default 10.</td>
+      </tr>
+      </tbody>
+    </table>
+    <h3 id="ask-code">Code sample</h3>
+    <div class="tabs"><button class="tab on" data-t="ask-0">cURL</button><button class="tab" data-t="ask-1">Python</button><button class="tab" data-t="ask-2">Node</button><button class="tab" data-t="ask-3">Response</button></div>
+    <div class="code"><pre class="pane on" id="ask-0"><code>curl -X POST "https://api.searchink.in/api/v1/ask" \
+  -H "Authorization: Bearer sk_live_…" \
+  -H "content-type: application/json" \
+  -d '{
+  "question": "What discount did we agree with Rameshbhai and why not 15 percent?"
+}'</code></pre><pre class="pane" id="ask-1"><code>import requests
+
+resp = requests.post(
+    "https://api.searchink.in/api/v1/ask",
+    headers={"Authorization": "Bearer sk_live_…"},
+    json={
+    "question": "What discount did we agree with Rameshbhai and why not 15 percent?"
+},
+)
+
+print(resp.json())</code></pre><pre class="pane" id="ask-2"><code>const resp = await fetch("https://api.searchink.in/api/v1/ask", {
+  method: "POST",
+  headers: { Authorization: "Bearer sk_live_…", "content-type": "application/json" },
+  body: JSON.stringify({
+  "question": "What discount did we agree with Rameshbhai and why not 15 percent?"
+}),
+});
+
+console.log(await resp.json());</code></pre><pre class="pane" id="ask-3"><code>{
+  "question": "What discount did we agree with Rameshbhai and why not 15 percent?",
+  "mode": "grounded",
+  "answer": "We agreed a 10% discount with Rameshbhai, not 15%, because he requested 15% but we offered 10% conditional on a three-year commitment. [1] [2]",
+  "key_points": [
+    {
+      "title": "Quotation QT-4471 - Rameshbhai Patel",
+      "point": "Discount (see approval) 10% \u221225,500 \u2192 total payable 2,29,500"
+    }
+  ],
+  "evidence": [
+    {
+      "document_id": "2bdd9925-2f3a-483c-86b5-17b6b1dfc53c",
+      "title": "Quotation QT-4471 - Rameshbhai Patel",
+      "connector": "local-searchink-demo",
+      "kind": "file",
+      "snippet": "Customer: Rameshbhai Patel, Shreeji Traders, Ahmedabad\u2026"
+    },
+    {
+      "document_id": "80b0e37f-f2ae-41f9-a10d-bc6dd9149e2a",
+      "title": "Email thread - Rameshbhai - pricing",
+      "connector": "local-searchink-demo",
+      "kind": "file",
+      "snippet": "Can you do 15% discount? If yes we can start immediately\u2026"
+    }
+  ],
+  "conversation_id": "7f1c39b2-0c44-4b1e-9f0e-2f6c8f4a91de"
+}</code></pre></div>
+  </section>
+  <section class="ep" id="ask-async" data-group="Context">
+    <div class="ep-head">
+      <span class="method post">POST</span>
+      <code class="path">/api/v1/ask/async</code>
+      <span class="scope">scope: ask</span>
+    </div>
+    <h1>Ask asynchronously</h1>
+    <p class="blurb">Accepts the question and returns immediately with a job id. Poll the job, or supply a callback URL and be told when it is ready. Use this for background agents rather than holding a socket open for forty seconds.</p>
+
+    <h3 id="ask-async-params">Parameters</h3>
+    <table class="params">
+      <thead><tr><th>Name</th><th>In</th><th>Type</th><th></th><th>Description</th></tr></thead>
+      <tbody>
+      <tr>
+        <td><code>question</code></td>
+        <td><span class="loc">body</span></td>
+        <td><span class="type">string</span></td>
+        <td><span class="req">required</span></td>
+        <td class="desc">The question. 2–1000 characters.</td>
+      </tr>
+      <tr>
+        <td><code>callback_url</code></td>
+        <td><span class="loc">body</span></td>
+        <td><span class="type">string</span></td>
+        <td><span class="opt">optional</span></td>
+        <td class="desc">Where to POST the result. Deliveries are signed — see Webhooks.</td>
+      </tr>
+      </tbody>
+    </table>
+    <h3 id="ask-async-code">Code sample</h3>
+    <div class="tabs"><button class="tab on" data-t="ask-async-0">cURL</button><button class="tab" data-t="ask-async-1">Python</button><button class="tab" data-t="ask-async-2">Node</button><button class="tab" data-t="ask-async-3">Response</button></div>
+    <div class="code"><pre class="pane on" id="ask-async-0"><code>curl -X POST "https://api.searchink.in/api/v1/ask/async" \
+  -H "Authorization: Bearer sk_live_…" \
+  -H "content-type: application/json" \
+  -d '{
+  "question": "What discount did we agree with Rameshbhai?",
+  "callback_url": "https://your-app.example/searchink/hook"
+}'</code></pre><pre class="pane" id="ask-async-1"><code>import requests
+
+resp = requests.post(
+    "https://api.searchink.in/api/v1/ask/async",
+    headers={"Authorization": "Bearer sk_live_…"},
+    json={
+    "question": "What discount did we agree with Rameshbhai?",
+    "callback_url": "https://your-app.example/searchink/hook"
+},
+)
+
+print(resp.json())</code></pre><pre class="pane" id="ask-async-2"><code>const resp = await fetch("https://api.searchink.in/api/v1/ask/async", {
+  method: "POST",
+  headers: { Authorization: "Bearer sk_live_…", "content-type": "application/json" },
+  body: JSON.stringify({
+  "question": "What discount did we agree with Rameshbhai?",
+  "callback_url": "https://your-app.example/searchink/hook"
+}),
+});
+
+console.log(await resp.json());</code></pre><pre class="pane" id="ask-async-3"><code>{
+  "job_id": "b8849891-fb14-4530-8ef2-90fc45588d50",
+  "status": "queued",
+  "poll": "/api/v1/jobs/b8849891-fb14-4530-8ef2-90fc45588d50",
+  "created_at": "2026-11-12T05:41:07.238Z"
+}</code></pre></div>
+  </section>
+  <section class="ep" id="job" data-group="Context">
+    <div class="ep-head">
+      <span class="method get">GET</span>
+      <code class="path">/api/v1/jobs/{job_id}</code>
+      <span class="scope">scope: ask</span>
+    </div>
+    <h1>Get a job</h1>
+    <p class="blurb">Returns the status of a submitted job, and its answer and evidence once it has finished.</p>
+
+    <h3 id="job-params">Parameters</h3>
+    <table class="params">
+      <thead><tr><th>Name</th><th>In</th><th>Type</th><th></th><th>Description</th></tr></thead>
+      <tbody>
+      <tr>
+        <td><code>job_id</code></td>
+        <td><span class="loc">path</span></td>
+        <td><span class="type">string</span></td>
+        <td><span class="req">required</span></td>
+        <td class="desc">The id returned by /ask/async.</td>
+      </tr>
+      </tbody>
+    </table>
+    <h3 id="job-code">Code sample</h3>
+    <div class="tabs"><button class="tab on" data-t="job-0">cURL</button><button class="tab" data-t="job-1">Python</button><button class="tab" data-t="job-2">Node</button><button class="tab" data-t="job-3">Response</button></div>
+    <div class="code"><pre class="pane on" id="job-0"><code>curl -X GET "https://api.searchink.in/api/v1/jobs/{job_id}" \
+  -H "Authorization: Bearer sk_live_…"</code></pre><pre class="pane" id="job-1"><code>import requests
+
+resp = requests.get(
+    "https://api.searchink.in/api/v1/jobs/{job_id}",
+    headers={"Authorization": "Bearer sk_live_…"},
+)
+
+print(resp.json())</code></pre><pre class="pane" id="job-2"><code>const resp = await fetch("https://api.searchink.in/api/v1/jobs/{job_id}", {
+  method: "GET",
+  headers: { Authorization: "Bearer sk_live_…", "content-type": "application/json" },
+});
+
+console.log(await resp.json());</code></pre><pre class="pane" id="job-3"><code>{
+  "job_id": "b8849891-fb14-4530-8ef2-90fc45588d50",
+  "status": "done",
+  "question": "What discount did we agree with Rameshbhai?",
+  "answer": "We agreed a 10% discount with Rameshbhai. [2]",
+  "evidence": [
+    {
+      "title": "Email thread - Rameshbhai - pricing",
+      "source": "local-searchink-demo",
+      "document_id": "80b0e37f-f2ae-41f9-a10d-bc6dd9149e2a"
+    }
+  ],
+  "error": null,
+  "finished_at": "2026-11-12T05:41:19.004Z"
+}</code></pre></div>
+  </section>
+  <section class="ep" id="search" data-group="Retrieval">
+    <div class="ep-head">
+      <span class="method get">GET</span>
+      <code class="path">/api/v1/search</code>
+      <span class="scope">scope: search</span>
+    </div>
+    <h1>Search</h1>
+    <p class="blurb">Hybrid keyword and vector retrieval across every connected source. Returns ranked documents with a short excerpt — the fastest way to find out whether the workspace knows anything about a subject.</p>
+
+    <h3 id="search-params">Parameters</h3>
+    <table class="params">
+      <thead><tr><th>Name</th><th>In</th><th>Type</th><th></th><th>Description</th></tr></thead>
+      <tbody>
+      <tr>
+        <td><code>q</code></td>
+        <td><span class="loc">query</span></td>
+        <td><span class="type">string</span></td>
+        <td><span class="req">required</span></td>
+        <td class="desc">What to look for. Short and specific beats a full sentence.</td>
+      </tr>
+      <tr>
+        <td><code>limit</code></td>
+        <td><span class="loc">query</span></td>
+        <td><span class="type">integer</span></td>
+        <td><span class="opt">optional</span></td>
+        <td class="desc">1–50, default 20.</td>
+      </tr>
+      <tr>
+        <td><code>sources</code></td>
+        <td><span class="loc">query</span></td>
+        <td><span class="type">string[]</span></td>
+        <td><span class="opt">optional</span></td>
+        <td class="desc">Restrict to these connectors.</td>
+      </tr>
+      <tr>
+        <td><code>source_kind</code></td>
+        <td><span class="loc">query</span></td>
+        <td><span class="type">string</span></td>
+        <td><span class="opt">optional</span></td>
+        <td class="desc">all, local or drive.</td>
+      </tr>
+      </tbody>
+    </table>
+    <h3 id="search-code">Code sample</h3>
+    <div class="tabs"><button class="tab on" data-t="search-0">cURL</button><button class="tab" data-t="search-1">Python</button><button class="tab" data-t="search-2">Node</button><button class="tab" data-t="search-3">Response</button></div>
+    <div class="code"><pre class="pane on" id="search-0"><code>curl -X GET "https://api.searchink.in/api/v1/search" \
+  -H "Authorization: Bearer sk_live_…"</code></pre><pre class="pane" id="search-1"><code>import requests
+
+resp = requests.get(
+    "https://api.searchink.in/api/v1/search",
+    headers={"Authorization": "Bearer sk_live_…"},
+)
+
+print(resp.json())</code></pre><pre class="pane" id="search-2"><code>const resp = await fetch("https://api.searchink.in/api/v1/search", {
+  method: "GET",
+  headers: { Authorization: "Bearer sk_live_…", "content-type": "application/json" },
+});
+
+console.log(await resp.json());</code></pre><pre class="pane" id="search-3"><code>{
+  "hits": [
+    {
+      "document_id": "80b0e37f-f2ae-41f9-a10d-bc6dd9149e2a",
+      "title": "Email thread - Rameshbhai - pricing",
+      "source": "local-searchink-demo",
+      "doc_kind": "contract",
+      "score": 14.82,
+      "snippet": "From: Rameshbhai Patel &lt;rameshbhai@shreejitraders.example&gt;\u2026"
+    },
+    {
+      "document_id": "2bdd9925-2f3a-483c-86b5-17b6b1dfc53c",
+      "title": "Quotation QT-4471 - Rameshbhai Patel",
+      "source": "local-searchink-demo",
+      "doc_kind": "document",
+      "score": 13.41,
+      "snippet": "Customer: Rameshbhai Patel, Shreeji Traders, Ahmedabad\u2026"
+    }
+  ],
+  "diagnostics": {
+    "candidates": 128,
+    "took_ms": 412
+  }
+}</code></pre></div>
+  </section>
+  <section class="ep" id="context" data-group="Retrieval">
+    <div class="ep-head">
+      <span class="method get">GET</span>
+      <code class="path">/api/v1/context</code>
+      <span class="scope">scope: context</span>
+    </div>
+    <h1>Assemble context</h1>
+    <p class="blurb">Everything known about one subject — documents, conversations and a written summary — in a single response. This is the endpoint that replaces opening ten files.</p>
+
+    <h3 id="context-params">Parameters</h3>
+    <table class="params">
+      <thead><tr><th>Name</th><th>In</th><th>Type</th><th></th><th>Description</th></tr></thead>
+      <tbody>
+      <tr>
+        <td><code>subject</code></td>
+        <td><span class="loc">query</span></td>
+        <td><span class="type">string</span></td>
+        <td><span class="req">required</span></td>
+        <td class="desc">A person, company or project name.</td>
+      </tr>
+      <tr>
+        <td><code>limit</code></td>
+        <td><span class="loc">query</span></td>
+        <td><span class="type">integer</span></td>
+        <td><span class="opt">optional</span></td>
+        <td class="desc">1–30, default 10.</td>
+      </tr>
+      </tbody>
+    </table>
+    <h3 id="context-code">Code sample</h3>
+    <div class="tabs"><button class="tab on" data-t="context-0">cURL</button><button class="tab" data-t="context-1">Python</button><button class="tab" data-t="context-2">Node</button><button class="tab" data-t="context-3">Response</button></div>
+    <div class="code"><pre class="pane on" id="context-0"><code>curl -X GET "https://api.searchink.in/api/v1/context" \
+  -H "Authorization: Bearer sk_live_…"</code></pre><pre class="pane" id="context-1"><code>import requests
+
+resp = requests.get(
+    "https://api.searchink.in/api/v1/context",
+    headers={"Authorization": "Bearer sk_live_…"},
+)
+
+print(resp.json())</code></pre><pre class="pane" id="context-2"><code>const resp = await fetch("https://api.searchink.in/api/v1/context", {
+  method: "GET",
+  headers: { Authorization: "Bearer sk_live_…", "content-type": "application/json" },
+});
+
+console.log(await resp.json());</code></pre><pre class="pane" id="context-3"><code>{
+  "subject": "Rameshbhai",
+  "counts": {
+    "documents": 3,
+    "messages": 2,
+    "conversations": 1
+  },
+  "summary": "The documents show that Rameshbhai Patel of Shreeji Traders was quoted QT-4471 for an annual Hintonn AI Dashboard subscription, with a 10% discount conditional on a three-year commitment.",
+  "documents": [
+    {
+      "document_id": "2bdd9925-2f3a-483c-86b5-17b6b1dfc53c",
+      "title": "Quotation QT-4471 - Rameshbhai Patel",
+      "connector": "local-searchink-demo",
+      "snippet": "Subtotal 2,55,000 \u00b7 Discount (see approval) 10% \u2026"
+    }
+  ],
+  "messages": [
+    {
+      "from": "Rameshbhai Patel",
+      "at": "2026-08-12T18:42:00Z",
+      "text": "Can you do 15% discount? If yes we can start immediately."
+    }
+  ]
+}</code></pre></div>
+  </section>
+  <section class="ep" id="document" data-group="Retrieval">
+    <div class="ep-head">
+      <span class="method get">GET</span>
+      <code class="path">/api/v1/documents/{document_id}</code>
+      <span class="scope">scope: documents</span>
+    </div>
+    <h1>Read a document</h1>
+    <p class="blurb">Document metadata plus the extracted text — already parsed from PDF, Word, email and spreadsheets. This is what a model should read when a search snippet is not enough.</p>
+
+    <h3 id="document-params">Parameters</h3>
+    <table class="params">
+      <thead><tr><th>Name</th><th>In</th><th>Type</th><th></th><th>Description</th></tr></thead>
+      <tbody>
+      <tr>
+        <td><code>document_id</code></td>
+        <td><span class="loc">path</span></td>
+        <td><span class="type">string</span></td>
+        <td><span class="req">required</span></td>
+        <td class="desc">The id from a search or context result.</td>
+      </tr>
+      <tr>
+        <td><code>max_chars</code></td>
+        <td><span class="loc">query</span></td>
+        <td><span class="type">integer</span></td>
+        <td><span class="opt">optional</span></td>
+        <td class="desc">Window size, 1000–200000, default 20000.</td>
+      </tr>
+      <tr>
+        <td><code>offset</code></td>
+        <td><span class="loc">query</span></td>
+        <td><span class="type">integer</span></td>
+        <td><span class="opt">optional</span></td>
+        <td class="desc">Characters to skip. Follow next_offset while truncated is true.</td>
+      </tr>
+      <tr>
+        <td><code>fields</code></td>
+        <td><span class="loc">query</span></td>
+        <td><span class="type">string</span></td>
+        <td><span class="opt">optional</span></td>
+        <td class="desc">Set to glance for metadata and a 400-character preview.</td>
+      </tr>
+      </tbody>
+    </table>
+    <h3 id="document-code">Code sample</h3>
+    <div class="tabs"><button class="tab on" data-t="document-0">cURL</button><button class="tab" data-t="document-1">Python</button><button class="tab" data-t="document-2">Node</button><button class="tab" data-t="document-3">Response</button></div>
+    <div class="code"><pre class="pane on" id="document-0"><code>curl -X GET "https://api.searchink.in/api/v1/documents/{document_id}" \
+  -H "Authorization: Bearer sk_live_…"</code></pre><pre class="pane" id="document-1"><code>import requests
+
+resp = requests.get(
+    "https://api.searchink.in/api/v1/documents/{document_id}",
+    headers={"Authorization": "Bearer sk_live_…"},
+)
+
+print(resp.json())</code></pre><pre class="pane" id="document-2"><code>const resp = await fetch("https://api.searchink.in/api/v1/documents/{document_id}", {
+  method: "GET",
+  headers: { Authorization: "Bearer sk_live_…", "content-type": "application/json" },
+});
+
+console.log(await resp.json());</code></pre><pre class="pane" id="document-3"><code>{
+  "id": "2bdd9925-2f3a-483c-86b5-17b6b1dfc53c",
+  "title": "Quotation QT-4471 - Rameshbhai Patel",
+  "connector": "local-searchink-demo",
+  "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "status": "indexed",
+  "chunk_count": 5,
+  "body": "Quotation QT-4471\n\nCustomer: Rameshbhai Patel, Shreeji Traders, Ahmedabad\nPrepared by: Pratham Ramnani, Hintonn\n\u2026"
+}</code></pre></div>
+  </section>
+  <section class="ep" id="departments" data-group="Retrieval">
+    <div class="ep-head">
+      <span class="method get">GET</span>
+      <code class="path">/api/v1/departments</code>
+      <span class="scope">scope: departments</span>
+    </div>
+    <h1>List departments</h1>
+    <p class="blurb">The workspace organised by department, with document counts. Useful for orientation before searching, or when the user asks what the business covers.</p>
+
+    <h3 id="departments-code">Code sample</h3>
+    <div class="tabs"><button class="tab on" data-t="departments-0">cURL</button><button class="tab" data-t="departments-1">Python</button><button class="tab" data-t="departments-2">Node</button><button class="tab" data-t="departments-3">Response</button></div>
+    <div class="code"><pre class="pane on" id="departments-0"><code>curl -X GET "https://api.searchink.in/api/v1/departments" \
+  -H "Authorization: Bearer sk_live_…"</code></pre><pre class="pane" id="departments-1"><code>import requests
+
+resp = requests.get(
+    "https://api.searchink.in/api/v1/departments",
+    headers={"Authorization": "Bearer sk_live_…"},
+)
+
+print(resp.json())</code></pre><pre class="pane" id="departments-2"><code>const resp = await fetch("https://api.searchink.in/api/v1/departments", {
+  method: "GET",
+  headers: { Authorization: "Bearer sk_live_…", "content-type": "application/json" },
+});
+
+console.log(await resp.json());</code></pre><pre class="pane" id="departments-3"><code>{
+  "departments": [
+    {
+      "name": "Finance",
+      "slug": "finance",
+      "documents": 4210
+    },
+    {
+      "name": "Sales",
+      "slug": "sales",
+      "documents": 3877
+    },
+    {
+      "name": "Other",
+      "slug": "other",
+      "documents": 45937
+    }
+  ]
+}</code></pre></div>
+  </section>
+  <section class="ep" id="changes" data-group="Retrieval">
+    <div class="ep-head">
+      <span class="method get">GET</span>
+      <code class="path">/api/v1/changes</code>
+      <span class="scope">scope: changes</span>
+    </div>
+    <h1>What changed</h1>
+    <p class="blurb">Document changes over time — the question an agent asks after "what do we know". Returns change records with the documents they touch.</p>
+
+    <h3 id="changes-params">Parameters</h3>
+    <table class="params">
+      <thead><tr><th>Name</th><th>In</th><th>Type</th><th></th><th>Description</th></tr></thead>
+      <tbody>
+      <tr>
+        <td><code>limit</code></td>
+        <td><span class="loc">query</span></td>
+        <td><span class="type">integer</span></td>
+        <td><span class="opt">optional</span></td>
+        <td class="desc">1–100, default 20.</td>
+      </tr>
+      </tbody>
+    </table>
+    <h3 id="changes-code">Code sample</h3>
+    <div class="tabs"><button class="tab on" data-t="changes-0">cURL</button><button class="tab" data-t="changes-1">Python</button><button class="tab" data-t="changes-2">Node</button><button class="tab" data-t="changes-3">Response</button></div>
+    <div class="code"><pre class="pane on" id="changes-0"><code>curl -X GET "https://api.searchink.in/api/v1/changes" \
+  -H "Authorization: Bearer sk_live_…"</code></pre><pre class="pane" id="changes-1"><code>import requests
+
+resp = requests.get(
+    "https://api.searchink.in/api/v1/changes",
+    headers={"Authorization": "Bearer sk_live_…"},
+)
+
+print(resp.json())</code></pre><pre class="pane" id="changes-2"><code>const resp = await fetch("https://api.searchink.in/api/v1/changes", {
+  method: "GET",
+  headers: { Authorization: "Bearer sk_live_…", "content-type": "application/json" },
+});
+
+console.log(await resp.json());</code></pre><pre class="pane" id="changes-3"><code>{
+  "changes": [
+    {
+      "id": "0d8f\u2026",
+      "title": "Renewal terms",
+      "status": "open",
+      "detected_at": "2026-11-09T11:20:00Z",
+      "documents": 2
+    }
+  ]
+}</code></pre></div>
+  </section>
+  <section class="ep" id="graph" data-group="Retrieval">
+    <div class="ep-head">
+      <span class="method get">GET</span>
+      <code class="path">/api/v1/graph/related</code>
+      <span class="scope">scope: graph</span>
+    </div>
+    <h1>Related entities</h1>
+    <p class="blurb">Entities connected to a document — people, projects, decisions — from the built graph.</p>
+
+    <h3 id="graph-params">Parameters</h3>
+    <table class="params">
+      <thead><tr><th>Name</th><th>In</th><th>Type</th><th></th><th>Description</th></tr></thead>
+      <tbody>
+      <tr>
+        <td><code>document_id</code></td>
+        <td><span class="loc">query</span></td>
+        <td><span class="type">string</span></td>
+        <td><span class="req">required</span></td>
+        <td class="desc">The document to expand from.</td>
+      </tr>
+      </tbody>
+    </table>
+    <h3 id="graph-code">Code sample</h3>
+    <div class="tabs"><button class="tab on" data-t="graph-0">cURL</button><button class="tab" data-t="graph-1">Python</button><button class="tab" data-t="graph-2">Node</button><button class="tab" data-t="graph-3">Response</button></div>
+    <div class="code"><pre class="pane on" id="graph-0"><code>curl -X GET "https://api.searchink.in/api/v1/graph/related" \
+  -H "Authorization: Bearer sk_live_…"</code></pre><pre class="pane" id="graph-1"><code>import requests
+
+resp = requests.get(
+    "https://api.searchink.in/api/v1/graph/related",
+    headers={"Authorization": "Bearer sk_live_…"},
+)
+
+print(resp.json())</code></pre><pre class="pane" id="graph-2"><code>const resp = await fetch("https://api.searchink.in/api/v1/graph/related", {
+  method: "GET",
+  headers: { Authorization: "Bearer sk_live_…", "content-type": "application/json" },
+});
+
+console.log(await resp.json());</code></pre><pre class="pane" id="graph-3"><code>{
+  "artifact": null,
+  "concepts": [],
+  "related": [],
+  "note": "no built graph covers this document yet"
+}</code></pre></div>
+  </section>
+  <section class="ep" id="sources" data-group="Retrieval">
+    <div class="ep-head">
+      <span class="method get">GET</span>
+      <code class="path">/api/v1/sources</code>
+      <span class="scope">scope: sources</span>
+    </div>
+    <h1>Connected sources</h1>
+    <p class="blurb">What the workspace is actually connected to, with counts. Lets an agent say "I can see your files but not your mail" instead of guessing.</p>
+
+    <h3 id="sources-code">Code sample</h3>
+    <div class="tabs"><button class="tab on" data-t="sources-0">cURL</button><button class="tab" data-t="sources-1">Python</button><button class="tab" data-t="sources-2">Node</button><button class="tab" data-t="sources-3">Response</button></div>
+    <div class="code"><pre class="pane on" id="sources-0"><code>curl -X GET "https://api.searchink.in/api/v1/sources" \
+  -H "Authorization: Bearer sk_live_…"</code></pre><pre class="pane" id="sources-1"><code>import requests
+
+resp = requests.get(
+    "https://api.searchink.in/api/v1/sources",
+    headers={"Authorization": "Bearer sk_live_…"},
+)
+
+print(resp.json())</code></pre><pre class="pane" id="sources-2"><code>const resp = await fetch("https://api.searchink.in/api/v1/sources", {
+  method: "GET",
+  headers: { Authorization: "Bearer sk_live_…", "content-type": "application/json" },
+});
+
+console.log(await resp.json());</code></pre><pre class="pane" id="sources-3"><code>{
+  "local": [
+    {
+      "label": "Documents",
+      "root_path": "C:\\Users\\\u2026\\Documents",
+      "status": "paused",
+      "file_count": 812
+    }
+  ],
+  "drive": {
+    "configured": true,
+    "connected": false,
+    "reason": "Google permission has expired \u2014 reconnect to resume syncing"
+  },
+  "totals": {
+    "local_sources": 8,
+    "local_files": 98
+  }
+}</code></pre></div>
+  </section>
+  <section class="ep" id="me" data-group="Reference">
+    <div class="ep-head">
+      <span class="method get">GET</span>
+      <code class="path">/api/v1/me</code>
+      <span class="scope">scope: any valid key</span>
+    </div>
+    <h1>Who am I</h1>
+    <p class="blurb">The identity the key resolves to, and its workspace. Useful as a connectivity check.</p>
+
+    <h3 id="me-code">Code sample</h3>
+    <div class="tabs"><button class="tab on" data-t="me-0">cURL</button><button class="tab" data-t="me-1">Python</button><button class="tab" data-t="me-2">Node</button><button class="tab" data-t="me-3">Response</button></div>
+    <div class="code"><pre class="pane on" id="me-0"><code>curl -X GET "https://api.searchink.in/api/v1/me" \
+  -H "Authorization: Bearer sk_live_…"</code></pre><pre class="pane" id="me-1"><code>import requests
+
+resp = requests.get(
+    "https://api.searchink.in/api/v1/me",
+    headers={"Authorization": "Bearer sk_live_…"},
+)
+
+print(resp.json())</code></pre><pre class="pane" id="me-2"><code>const resp = await fetch("https://api.searchink.in/api/v1/me", {
+  method: "GET",
+  headers: { Authorization: "Bearer sk_live_…", "content-type": "application/json" },
+});
+
+console.log(await resp.json());</code></pre><pre class="pane" id="me-3"><code>{
+  "user": {
+    "id": "cec86c03-\u2026",
+    "email": "prathamnelabs@gmail.com",
+    "display_name": "Pratham Ramnani"
+  },
+  "tenant": {
+    "id": "fac4e324-\u2026",
+    "slug": "nelabs"
+  },
+  "auth": {
+    "via": "api"
+  }
+}</code></pre></div>
+  </section>
+  <section class="ep" id="agent" data-group="Reference">
+    <div class="ep-head">
+      <span class="method get">GET</span>
+      <code class="path">/api/v1/agent</code>
+      <span class="scope">scope: public</span>
+    </div>
+    <h1>API description</h1>
+    <p class="blurb">A public description of this API: scopes, endpoints, error meanings. No key required.</p>
+
+    <h3 id="agent-code">Code sample</h3>
+    <div class="tabs"><button class="tab on" data-t="agent-0">cURL</button><button class="tab" data-t="agent-1">Python</button><button class="tab" data-t="agent-2">Node</button><button class="tab" data-t="agent-3">Response</button></div>
+    <div class="code"><pre class="pane on" id="agent-0"><code>curl -X GET "https://api.searchink.in/api/v1/agent" \
+  -H "Authorization: Bearer sk_live_…"</code></pre><pre class="pane" id="agent-1"><code>import requests
+
+resp = requests.get(
+    "https://api.searchink.in/api/v1/agent",
+    headers={"Authorization": "Bearer sk_live_…"},
+)
+
+print(resp.json())</code></pre><pre class="pane" id="agent-2"><code>const resp = await fetch("https://api.searchink.in/api/v1/agent", {
+  method: "GET",
+  headers: { Authorization: "Bearer sk_live_…", "content-type": "application/json" },
+});
+
+console.log(await resp.json());</code></pre><pre class="pane" id="agent-3"><code>{
+  "name": "SearchInk Context API",
+  "version": "1",
+  "auth": {
+    "scheme": "Bearer",
+    "scopes": [
+      "ask",
+      "search",
+      "context",
+      "departments",
+      "documents",
+      "changes",
+      "graph",
+      "media",
+      "meetings",
+      "conversations",
+      "sources",
+      "write"
+    ]
+  }
+}</code></pre></div>
+  </section>
+  <section class="ep" id="openapi" data-group="Reference">
+    <div class="ep-head">
+      <span class="method get">GET</span>
+      <code class="path">/api/v1/openapi.json</code>
+      <span class="scope">scope: public</span>
+    </div>
+    <h1>OpenAPI contract</h1>
+    <p class="blurb">The machine-readable contract, for client generation and to import into ChatGPT Actions. No key required.</p>
+
+    <h3 id="openapi-code">Code sample</h3>
+    <div class="tabs"><button class="tab on" data-t="openapi-0">cURL</button><button class="tab" data-t="openapi-1">Python</button><button class="tab" data-t="openapi-2">Node</button><button class="tab" data-t="openapi-3">Response</button></div>
+    <div class="code"><pre class="pane on" id="openapi-0"><code>curl -X GET "https://api.searchink.in/api/v1/openapi.json" \
+  -H "Authorization: Bearer sk_live_…"</code></pre><pre class="pane" id="openapi-1"><code>import requests
+
+resp = requests.get(
+    "https://api.searchink.in/api/v1/openapi.json",
+    headers={"Authorization": "Bearer sk_live_…"},
+)
+
+print(resp.json())</code></pre><pre class="pane" id="openapi-2"><code>const resp = await fetch("https://api.searchink.in/api/v1/openapi.json", {
+  method: "GET",
+  headers: { Authorization: "Bearer sk_live_…", "content-type": "application/json" },
+});
+
+console.log(await resp.json());</code></pre><pre class="pane" id="openapi-3"><code>{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SearchInk Context API"
+  },
+  "paths": {
+    "/api/v1/ask": {},
+    "/api/v1/search": {},
+    "/api/v1/context": {}
+  }
+}</code></pre></div>
+  </section>
+  </main>
+</div>
+<script>
+document.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('click', function(){
+    var id=t.dataset.t, group=id.split('-')[0];
+    document.querySelectorAll('.tab').forEach(function(x){ if(x.dataset.t.split('-')[0]===group) x.classList.remove('on'); });
+    document.querySelectorAll('.pane').forEach(function(p){ if(p.id.split('-')[0]===group) p.classList.remove('on'); });
+    t.classList.add('on');
+    var pane=document.getElementById(id); if(pane) pane.classList.add('on');
+  });
+});
+var links=[].slice.call(document.querySelectorAll('.navitem[data-id]'));
+var secs=links.map(function(a){return document.getElementById(a.dataset.id);}).filter(Boolean);
+function spy(){
+  var y=window.scrollY+120, cur=secs[0];
+  secs.forEach(function(s){ if(s.offsetTop<=y) cur=s; });
+  links.forEach(function(a){ a.classList.toggle('on', cur && a.dataset.id===cur.id); });
+}
+window.addEventListener('scroll', spy); spy();
+var f=document.getElementById('filter');
+f.addEventListener('input', function(){
+  var v=f.value.toLowerCase();
+  links.forEach(function(a){
+    var hit=a.textContent.toLowerCase().indexOf(v)>-1;
+    a.style.display=hit?'flex':'none';
+    var s=document.getElementById(a.dataset.id);
+    if(s) s.style.display=(hit||!v)?'':'none';
+  });
+  document.querySelectorAll('.navgroup').forEach(function(g){ g.style.display=v?'none':''; });
+});
+</script>
+</body></html>
