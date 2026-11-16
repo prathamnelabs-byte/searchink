@@ -75,12 +75,12 @@ Server-Sent Events are buffered.
 ## Repository layout (added when published)
 
 ```
-site/            the public website (searchink.in) — static, no build step
 docs/            design + security notes
 scripts/         maintenance scripts
 ```
 
-Deliberately excluded from this repo: `node_modules/`, `.env`, `.data/`
+The public website lives in its own repo, `searchink-website`. Deliberately
+excluded from this repo: `node_modules/`, `.env`, `.data/`
 (local Postgres data directory), `dist-portable/` (build artifact) and the
 video/packaging tooling. Nothing tracked here contains a credential.
 
