@@ -19,3 +19,12 @@ logs/
 Thumbs.db
 .vscode/
 .idea/
+
+node_modules/
+server/.env
+server/.env.*
+!.env.example
+.data/
+dist/
+*.log
+web/_backups/
