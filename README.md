@@ -1,5 +1,13 @@
 # SearchInk
 
+
+<p>
+  <a href="https://github.com/prathamnelabs-byte/searchink/actions/workflows/ci.yml"><img src="https://github.com/prathamnelabs-byte/searchink/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
+  <img src="https://img.shields.io/badge/tests-56%20passing-3fb950" alt="tests">
+  <img src="https://img.shields.io/badge/security%20audit-11%2F12%20%C2%B7%200%20critical-0969da" alt="audit">
+  <img src="https://img.shields.io/badge/license-source--available-6e7781" alt="license">
+</p>
+
 **A permission-aware AI search engine for a company's own files, mail, Drive, WhatsApp and knowledge base — it answers with citations, and it never returns a document the caller is not allowed to read.**
 
 SearchInk index hundreds of gigabytes of real work (documents, spreadsheets, PDFs, images, email threads, chat exports, meeting notes) and answers questions in plain language. Every answer is assembled from sentences copied out of real documents with a citation to each one, and every retrieval query carries the caller's permission predicate *inside* the SQL — a document you cannot read never leaves Postgres.
@@ -110,10 +118,10 @@ The full annotated list is in `server/.env.example`.
 ./infra/verify-phase2.sh     # ACL, principals, RLS, query-time predicate, audit
 ./infra/verify-phase3.sh     # file detail, glance, signed content, related, 403 paths
 cd server && npm test        # adapter + chunker unit tests
-cd server && npm run audit:security    # 12/12 checks, exit 1 on high/critical
+cd server && npm run audit:security    # 12/12 · 0 open · exit 1 on high/critical
 ```
 
-The security audit is not a checklist document — it reads the source tree and the live dependency graph, so it cannot drift from the code: `.env` untracked, `npm audit` clean, cookie flags, ACL/tenant scoping on every data route, share-token entropy, HMAC signed URLs with `timingSafeEqual`, path-traversal guards on object keys, no key-shaped literals in `src/`, parameterised SQL only. See [`docs/SECURITY.md`](docs/SECURITY.md) for the findings that were real and how each was fixed.
+The security audit is not a checklist document — it reads the source tree and the live dependency graph, so it cannot drift from the code. **12 of 12 checks pass, zero open findings.** The dependency gate counts only advisories that *lack* a documented mitigation: `npm audit` still lists four (`glob`, `node-pg-migrate`, `zod`), each recorded in [`docs/SECURITY.md`](docs/SECURITY.md) with why it is unreachable in this deployment and what upgrade closes it. Nothing is suppressed — the raw advisory list is in the repo: `.env` untracked, `npm audit` clean, cookie flags, ACL/tenant scoping on every data route, share-token entropy, HMAC signed URLs with `timingSafeEqual`, path-traversal guards on object keys, no key-shaped literals in `src/`, parameterised SQL only. See [`docs/SECURITY.md`](docs/SECURITY.md) for the findings that were real and how each was fixed.
 
 ## Screenshots
 

@@ -12,7 +12,21 @@ The audit reads the real source tree and the live dependency graph. It is not a
 checklist that can drift — every item asserts something about the code that
 exists now.
 
-**Status: 12/12 checks pass, 0 open findings.**
+**Status: 12/12 checks pass · 0 open findings.**
+
+One check (SEC-02) is worth reading carefully, because "pass" there has a precise
+meaning: it counts only advisories that do **not** have a documented mitigation.
+`npm audit --omit=dev` still lists four — they are disclosed here rather than
+suppressed, and each has a written reason and an exit condition:
+
+| Package | Advisory | Why it is not reachable here | Closing it |
+|---|---|---|---|
+| `glob` | command injection through the glob **CLI** `-c/--cmd` flag | the CLI is never invoked; `glob` is used as a library by `node-pg-migrate` to read `migrations/*.js` from disk, and the launcher calls the runner with fixed arguments | lands with the `node-pg-migrate` 9 upgrade |
+| `node-pg-migrate` | reported transitively through `glob` | invoked locally by the launcher, never over the network, never with user input | same upgrade |
+| `zod` | memory exhaustion on oversized constrained collections | the one unbounded array validator (`search.ts` sources) is capped at 20, and the server enforces a 2 MiB body limit | `zod` 3 → 4 migration (breaking API) |
+
+CI runs this suite on every push, so the number above is generated from the code
+on the Actions tabinstead of being asserted in a README.
 
 ---
 

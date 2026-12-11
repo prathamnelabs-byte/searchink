@@ -254,6 +254,11 @@ const routeFiles = existsSync(ROUTES)
     ['searchPipeline.ts', new Map([
       ['aclPredicate(4)', 'function returns the constant ACL fragment with a $n index'],
     ])],
+    ['apiKeys.ts', new Map([
+      ["sets.join(', ')", 'each SET fragment is a literal column name with a $n placeholder; every value is bound in values[]'],
+      ['n++', 'integer placeholder counter, incremented after use — never request data'],
+      ['n', 'integer placeholder counter used as the WHERE parameter index — never request data'],
+    ])],
   ]);
 
   const QUERY_CALL = /(?:queryAs|query|client\.query|pool\.query)\s*(?:<[^>]*>)?\s*\(\s*(?:[A-Za-z_$][\w$]*\s*,\s*)?`([\s\S]*?)`/g;

@@ -49,6 +49,10 @@ PDF_LINES = [
 
 def main() -> None:
     WATCH.mkdir(parents=True, exist_ok=True)
+    # Sub-folders too: on a fresh clone only .data/ exists, so the writers below
+    # would fail on a missing parent. A fixture generator must work from zero.
+    (WATCH / "Operations" / "FY27").mkdir(parents=True, exist_ok=True)
+    (WATCH / "Sales").mkdir(parents=True, exist_ok=True)
 
     # ---- .docx
     from docx import Document
